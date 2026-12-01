@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "genomic-model-zoo"
+version = "0.1.0"
+description = "Small, fast, disease-specific variant-effect models (research use only)"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "scikit-learn>=1.4",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Installed inside the Kaggle/Colab GPU job, not needed in the Codespace.
+gpu = ["torch", "transformers>=4.40", "pyfaidx>=0.8", "safetensors"]
+dev = ["pytest>=8", "kaggle>=1.6"]
+
+[tool.setuptools.packages.find]
+include = ["zoo*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

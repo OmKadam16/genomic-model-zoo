@@ -1,0 +1,41 @@
+# Genomic Model Zoo
+
+Small, fast, **disease-specific** models that score how likely a DNA change is to
+cause a specific disease. One shared DNA foundation model reads the sequence; a tiny
+head per disease makes the call; a Rust engine makes it fast and cheap to run.
+
+> **Research use only.** Not for diagnosis or clinical decisions.
+
+## How it works
+```
+ClinVar labels ──┐
+hg38 DNA window ─┼─> DNA foundation model (frozen) ─> embedding ─> disease head ─> score
+                 │      (Kaggle / Colab GPU)                      (tiny, per disease)
+AlphaMissense ───┴──────────────── baseline for honest comparison
+```
+- **Locked evaluator** (`zoo/core/`): region-block splits, val-only thresholds, same-variant
+  baseline comparison. Hash-checked in CI so no one can quietly change the rules.
+- **Rust engine** (`engine/`): cuts DNA windows from VCF + FASTA and scores heads in
+  parallel (about 1.4M variants/sec for the head step on 2 CPU cores).
+
+## Models
+| # | Disease | Genes | Status |
+|---|---|---|---|
+| 001 | Dravet syndrome | SCN1A | ready to run (v1) |
+
+Target list (117 diseases, tiered by data): see the "Disease-Specific Genomic Model Targets" sheet.
+
+## Quick start (all cloud)
+See [docs/SETUP.md](docs/SETUP.md). In short: open a Codespace, then
+```bash
+python scripts/kaggle_run.py configs/models/dravet_scn1a.yaml   # trains on Kaggle GPU
+python scripts/evaluate_run.py dravet_scn1a                      # locked scoring
+```
+
+## Repo map
+`zoo/data` data builders · `zoo/core` locked splits + evaluator · `zoo/jobs` GPU job ·
+`engine` Rust engine · `configs/models` one YAML per model · `specs` task specs ·
+`AGENTS.md` rules for AI workers · `PROJECT_PLAN.md` roles and roadmap
+
+## License
+Code: MIT. Data and model weights keep their own licenses (see PROJECT_PLAN.md).

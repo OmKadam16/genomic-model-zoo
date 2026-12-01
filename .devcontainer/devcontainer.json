@@ -1,0 +1,18 @@
+{
+  "name": "genomic-model-zoo",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "secrets": {
+    "KAGGLE_USERNAME": { "description": "Your Kaggle username" },
+    "KAGGLE_API_TOKEN": { "description": "Kaggle API token (Kaggle > Settings > API > Create New Token)" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "rust-lang.rust-analyzer"]
+    }
+  }
+}
