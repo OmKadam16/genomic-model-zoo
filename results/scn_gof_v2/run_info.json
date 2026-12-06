@@ -1,0 +1,97 @@
+{
+  "model_id": "scn_gof_v2",
+  "n": 348,
+  "n_gof": 138,
+  "split_counts": {
+    "test": {
+      "count": 75,
+      "sum": 45
+    },
+    "train": {
+      "count": 229,
+      "sum": 84
+    },
+    "val": {
+      "count": 44,
+      "sum": 9
+    }
+  },
+  "feature_sets": {
+    "domain": {
+      "features": [
+        "domain",
+        "aa"
+      ],
+      "head": "logistic",
+      "n_columns": 65,
+      "setting": [
+        null,
+        0.0001
+      ],
+      "trainval_cv_auroc": 0.5823,
+      "seconds": 1.5
+    },
+    "esm650": {
+      "features": [
+        "esm650"
+      ],
+      "head": "logistic",
+      "n_columns": 3840,
+      "setting": [
+        32,
+        1.0
+      ],
+      "trainval_cv_auroc": 0.6807,
+      "seconds": 70.5
+    },
+    "esm3b": {
+      "features": [
+        "esm3b"
+      ],
+      "head": "logistic",
+      "n_columns": 7680,
+      "setting": [
+        32,
+        0.01
+      ],
+      "trainval_cv_auroc": 0.5851,
+      "seconds": 172.0
+    },
+    "esm3b_hybrid": {
+      "features": [
+        "esm3b",
+        "domain",
+        "aa"
+      ],
+      "head": "logistic",
+      "n_columns": 7745,
+      "setting": [
+        32,
+        0.0001
+      ],
+      "trainval_cv_auroc": 0.5824,
+      "seconds": 175.2
+    },
+    "esm3b_gb": {
+      "features": [
+        "esm3b",
+        "domain",
+        "aa"
+      ],
+      "head": "gb",
+      "n_columns": 7745,
+      "setting": [
+        8,
+        0.03,
+        2
+      ],
+      "trainval_cv_auroc": 0.5579,
+      "seconds": 244.7
+    }
+  },
+  "embed_seconds": {
+    "esm650": 143.6,
+    "esm3b": 362.1
+  },
+  "total_seconds": 1169.9
+}

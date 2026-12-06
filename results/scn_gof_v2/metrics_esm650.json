@@ -1,0 +1,119 @@
+{
+  "split_counts": {
+    "test": {
+      "n": 75,
+      "n_pathogenic": 45
+    },
+    "train": {
+      "n": 229,
+      "n_pathogenic": 84
+    },
+    "val": {
+      "n": 44,
+      "n_pathogenic": 9
+    }
+  },
+  "model": {
+    "n": 75,
+    "n_pathogenic": 45,
+    "n_benign": 30,
+    "auroc": 0.7340740740740741,
+    "auprc": 0.8020934016444241,
+    "auroc_95ci": [
+      0.6168929910044978,
+      0.8419540693256522
+    ],
+    "threshold": 0.13796063931134048,
+    "mcc": 0.46028324996028647
+  },
+  "baselines": {
+    "domain_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 75,
+        "n_pathogenic": 45,
+        "n_benign": 30,
+        "auroc": 0.8148148148148149,
+        "auprc": 0.8424342371339137,
+        "auroc_95ci": [
+          0.7030762734875639,
+          0.9120550260671227
+        ]
+      },
+      "model_same_variants": {
+        "n": 75,
+        "n_pathogenic": 45,
+        "n_benign": 30,
+        "auroc": 0.7340740740740741,
+        "auprc": 0.8020934016444241,
+        "auroc_95ci": [
+          0.6168929910044978,
+          0.8419540693256522
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.20003270348837204,
+        0.043202826747720274
+      ]
+    }
+  },
+  "by_consequence": {
+    "c_term": {
+      "n": 6,
+      "n_pathogenic": 6,
+      "note": "too few to score"
+    },
+    "inactivation_gate": {
+      "n": 11,
+      "n_pathogenic": 11,
+      "note": "too few to score"
+    },
+    "intracellular_linker": {
+      "n": 9,
+      "n_pathogenic": 7,
+      "note": "too few to score"
+    },
+    "pore_loop": {
+      "n": 6,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "s4": {
+      "n": 8,
+      "n_pathogenic": 3,
+      "note": "too few to score"
+    },
+    "s4s5_linker": {
+      "n": 9,
+      "n_pathogenic": 8,
+      "note": "too few to score"
+    },
+    "s5": {
+      "n": 8,
+      "n_pathogenic": 6,
+      "note": "too few to score"
+    },
+    "s5s6_linker": {
+      "n": 6,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "s6": {
+      "n": 3,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "vsd_other": {
+      "n": 9,
+      "n_pathogenic": 4,
+      "note": "too few to score"
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.734 below 0.8",
+      "does not beat domain_model on the same test variants"
+    ]
+  }
+}
