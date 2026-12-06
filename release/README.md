@@ -1,0 +1,55 @@
+---
+library_name: other
+tags:
+  - biology
+  - genomics
+  - variant-effect-prediction
+  - SCN5A
+  - ion-channel
+  - protein-language-model
+  - mcp
+pipeline_tag: other
+---
+
+# SCN5A loss-of-function scores (scn_gof_v7)
+
+**Research use only. Not for clinical decisions.**
+
+Scores for all 38,304 missense variants of SCN5A (Nav1.5, UniProt Q14524): `lof_score` (higher = more likely loss of
+function) and `fraction_normal_current` (calibrated estimate of peak sodium current vs wild type).
+
+## Honest performance
+On 88 locked held-out variants (33 loss of function, 55 not; whole 20-residue blocks never seen in training):
+
+| model | AUROC | 95% CI |
+|---|---|---|
+| this model | 0.862 | 0.778-0.934 |
+| AlphaMissense | 0.844 | 0.751-0.919 |
+| ESM-2 650M head | 0.770 | 0.664-0.864 |
+
+This is a statistical tie with AlphaMissense and it missed our pre-registered 0.90 bar. What it adds: a quantitative
+current estimate, open weights/code, millisecond lookups, and agent access (below). Variants used in training have
+in-sample scores. Loss of function means peak current <= 50% of wild type; gain of function is not modelled.
+
+## Files
+- `scn5a_scores.csv`: all variants (`variant`, `lof_score`, `fraction_normal_current`)
+- `bundle.json`: the exported model (folded ESM heads, stacker, percentile references, calibration)
+- `zoo-engine`: Rust engine (lookup, variant parsing, and ESM-2/ESM-1v inference in pure Rust)
+
+## Use it
+```bash
+zoo-engine scn5a --table scn5a_scores.csv --variants R1193Q,p.Arg1193Gln   # add --mane for MANE numbering
+```
+or just read the CSV.
+
+## Use it with Claude or other agents (MCP server)
+This release also ships an MCP server (`mcp_server/scn5a_server.py` in the code repo) so Claude and any
+MCP-compatible agent can score variants directly:
+```bash
+ZOO_ENGINE=zoo-engine ZOO_TABLE=scn5a_scores.csv python mcp_server/scn5a_server.py
+```
+Tools: `score_scn5a_variants`, `scn5a_model_info`. Answers always carry the caveats above.
+
+## Code and reproduction
+https://github.com/OmKadam16/genomic-model-zoo (`python -m zoo.jobs.release_v7`). Training data: Kroncke 2020 and
+O'Neill 2026 peak-current measurements; features from AlphaMissense, gnomAD v4.1, AlphaFold, ESM-2/ESM-1v.

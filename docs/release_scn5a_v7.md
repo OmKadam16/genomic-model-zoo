@@ -34,3 +34,6 @@ the ESM features itself (`zoo-engine esm`), matching PyTorch to ~1e-7 on test mo
 
 ## Reproduce
 `python -m zoo.jobs.release_v7 bundle|table|assemble` (see its docstring); tests: `python -m pytest -q`.
+
+## Distribution
+Published on Hugging Face (table, bundle, Rust engine) with the MCP server for Claude and other agents mentioned in the release card (`release/README.md`).
