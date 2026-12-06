@@ -1,0 +1,47 @@
+variant_id,gene_symbol,aa_pos,aa1,aa2,label,aln_index,domain,consequence,repeat,source,gene,chrom,pos,split
+SCN1A:p.I236V,SCN1A,236,I,V,1,250,D1S4-5 linker,s4s5_linker,D1,FENICS2024,SCN_family,aln,25000,test
+SCN1A:p.F1415I,SCN1A,1415,F,I,1,1563,D3S5-6 linker,s5s6_linker,D3,FENICS2024,SCN_family,aln,156300,test
+SCN1A:p.I1498T,SCN1A,1498,I,T,1,1646,D3-D4 linker,inactivation_gate,none,FENICS2024,SCN_family,aln,164600,test
+SCN2A:p.R28C,SCN2A,28,R,C,1,31,N-terminal,n_term,none,FENICS2024,SCN_family,aln,3100,test
+SCN2A:p.R119L,SCN2A,119,R,L,0,127,N-terminal,n_term,none,Berg2024_Brain_fig2,SCN_family,aln,12700,test
+SCN2A:p.R188W,SCN2A,188,R,W,1,200,D1S2-3 linker,vsd_other,D1,FENICS2024,SCN_family,aln,20000,test
+SCN2A:p.D195G,SCN2A,195,D,G,0,207,D1S3,vsd_other,D1,Berg2024_Brain_fig2,SCN_family,aln,20700,test
+SCN2A:p.A215E,SCN2A,215,A,E,0,228,D1S4,s4,D1,Berg2024_Brain_fig2,SCN_family,aln,22800,test
+SCN2A:p.L216H,SCN2A,216,L,H,0,229,D1S4,s4,D1,Berg2024_Brain_fig2,SCN_family,aln,22900,test
+SCN2A:p.R223Q,SCN2A,223,R,Q,1,236,D1S4,s4,D1,FENICS2024,SCN_family,aln,23600,test
+SCN2A:p.A263E,SCN2A,263,A,E,0,276,D1S5,s5,D1,Berg2024_Brain_fig2,SCN_family,aln,27600,test
+SCN2A:p.D343H,SCN2A,343,D,H,0,381,D1S5-6 linker,s5s6_linker,D1,Berg2024_Brain_fig2,SCN_family,aln,38100,test
+SCN2A:p.R379C,SCN2A,379,R,C,0,417,D1-Pore,pore_loop,D1,FENICS2024,SCN_family,aln,41700,test
+SCN2A:p.Y428F,SCN2A,428,Y,F,0,466,D1-D2 linker,intracellular_linker,none,Berg2024_Brain_fig2,SCN_family,aln,46600,test
+SCN2A:p.G822S,SCN2A,822,G,S,0,891,D2S3,vsd_other,D2,Berg2024_Brain_fig2,SCN_family,aln,89100,test
+SCN2A:p.S834N,SCN2A,834,S,N,0,903,D2S3,vsd_other,D2,Berg2024_Brain_fig2,SCN_family,aln,90300,test
+SCN2A:p.A880S,SCN2A,880,A,S,1,951,D2S5,s5,D2,Berg2024_Brain_fig2,SCN_family,aln,95100,test
+SCN2A:p.L881P,SCN2A,881,L,P,0,952,D2S5,s5,D2,Berg2024_Brain_fig2,SCN_family,aln,95200,test
+SCN2A:p.M951R,SCN2A,951,M,R,0,1030,D2S5-6 linker,s5s6_linker,D2,Berg2024_Brain_fig2,SCN_family,aln,103000,test
+SCN2A:p.M965R,SCN2A,965,M,R,0,1046,D2S6,s6,D2,Berg2024_Brain_fig2,SCN_family,aln,104600,test
+SCN2A:p.F978L,SCN2A,978,F,L,0,1059,D2S6,s6,D2,Berg2024_Brain_fig2,SCN_family,aln,105900,test
+SCN2A:p.C1275R,SCN2A,1275,C,R,0,1430,D3S3,vsd_other,D3,Berg2024_Brain_fig2,SCN_family,aln,143000,test
+SCN2A:p.R1312S,SCN2A,1312,R,S,0,1467,D3S4,s4,D3,FENICS2024,SCN_family,aln,146700,test
+SCN2A:p.R1315G,SCN2A,1315,R,G,0,1470,D3S4,s4,D3,Berg2024_Brain_fig2,SCN_family,aln,147000,test
+SCN2A:p.I1334T,SCN2A,1334,I,T,0,1489,D3S4-5 linker,s4s5_linker,D3,Berg2024_Brain_fig2,SCN_family,aln,148900,test
+SCN2A:p.F1375V,SCN2A,1375,F,V,0,1531,D3S5-6 linker,s5s6_linker,D3,Berg2024_Brain_fig2,SCN_family,aln,153100,test
+SCN2A:p.K1422E,SCN2A,1422,K,E,0,1580,D3-Pore,pore_loop,D3,Berg2024_Brain_fig2,SCN_family,aln,158000,test
+SCN2A:p.I1473K,SCN2A,1473,I,K,0,1631,D3-D4 linker,inactivation_gate,none,Berg2024_Brain_fig2,SCN_family,aln,163100,test
+SCN2A:p.L1563V,SCN2A,1563,L,V,1,1721,D4S2,vsd_other,D4,FENICS2024,SCN_family,aln,172100,test
+SCN2A:p.F1590S,SCN2A,1590,F,S,0,1748,D4S2-3 linker,vsd_other,D4,Berg2024_Brain_fig2,SCN_family,aln,174800,test
+SCN2A:p.V1601L,SCN2A,1601,V,L,1,1759,D4S3,vsd_other,D4,Berg2024_Brain_fig2,SCN_family,aln,175900,test
+SCN2A:p.S1605C,SCN2A,1605,S,C,1,1763,D4S3,vsd_other,D4,Berg2024_Brain_fig2,SCN_family,aln,176300,test
+SCN2A:p.L1611P,SCN2A,1611,L,P,0,1769,D4S3-4 linker,vsd_other,D4,Berg2024_Brain_fig2,SCN_family,aln,176900,test
+SCN2A:p.R1626Q,SCN2A,1626,R,Q,1,1786,D4S4,s4,D4,Berg2024_Brain_fig2,SCN_family,aln,178600,test
+SCN2A:p.L1650P,SCN2A,1650,L,P,0,1810,D4S4-5 linker,s4s5_linker,D4,Berg2024_Brain_fig2,SCN_family,aln,181000,test
+SCN2A:p.N1662D,SCN2A,1662,N,D,0,1822,D4S5,s5,D4,Berg2024_Brain_fig2,SCN_family,aln,182200,test
+SCN2A:p.L1666F,SCN2A,1666,L,F,0,1826,D4S5,s5,D4,Berg2024_Brain_fig2,SCN_family,aln,182600,test
+SCN2A:p.S1758R,SCN2A,1758,S,R,0,1918,D4S6,s6,D4,Berg2024_Brain_fig2,SCN_family,aln,191800,test
+SCN2A:p.Y1771H,SCN2A,1771,Y,H,0,1931,D4S6,s6,D4,Berg2024_Brain_fig2,SCN_family,aln,193100,test
+SCN3A:p.K1506N,SCN3A,1506,K,N,0,1669,D3-D4 linker,inactivation_gate,none,FENICS2024,SCN_family,aln,166900,test
+SCN8A:p.L840P,SCN8A,840,L,P,1,917,D2S4,s4,D2,FENICS2024,SCN_family,aln,91700,test
+SCN8A:p.F846S,SCN8A,846,F,S,1,923,D2S4,s4,D2,FENICS2024,SCN_family,aln,92300,test
+SCN8A:p.N984K,SCN8A,984,N,K,1,1071,D2-D3 linker,intracellular_linker,none,FENICS2024,SCN_family,aln,107100,test
+SCN8A:p.T1360R,SCN8A,1360,T,R,0,1525,D3S5-6 linker,s5s6_linker,D3,FENICS2024,SCN_family,aln,152500,test
+SCN8A:p.G1451S,SCN8A,1451,G,S,0,1618,D3S6,s6,D3,FENICS2024,SCN_family,aln,161800,test
+SCN8A:p.P1719R,SCN8A,1719,P,R,0,1889,D4S5-6 linker,s5s6_linker,D4,FENICS2024,SCN_family,aln,188900,test

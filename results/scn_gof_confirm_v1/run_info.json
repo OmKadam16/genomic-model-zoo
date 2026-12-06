@@ -1,0 +1,41 @@
+{
+  "model_id": "scn_gof_confirm_v1",
+  "frozen_from": "results/scn_gof_v4",
+  "external_sha256": "920e98f6c45032392c4833d945576edc86227c7f284a6ef68ef14fb834125da7",
+  "n": 46,
+  "n_gof": 14,
+  "by_source": {
+    "Berg2024_Brain_fig2": {
+      "count": 30,
+      "sum": 4
+    },
+    "FENICS2024": {
+      "count": 16,
+      "sum": 10
+    }
+  },
+  "heads": {
+    "stack_plus": {
+      "model_id": "scn_gof_v4:stack_plus",
+      "features": [
+        "esm650",
+        "domain",
+        "aa"
+      ]
+    },
+    "esm650_plus": {
+      "model_id": "scn_gof_v4:esm650_plus",
+      "features": [
+        "esm650"
+      ]
+    },
+    "domain_plus": {
+      "model_id": "scn_gof_v4:domain_plus",
+      "features": [
+        "domain",
+        "aa"
+      ]
+    }
+  },
+  "total_seconds": 63.6
+}
