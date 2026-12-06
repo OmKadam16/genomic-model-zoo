@@ -1,0 +1,33 @@
+# Model #2, v4. Spec: specs/006-scn-gof-v4-stack.md
+# Label: 1 = gain of function, 0 = loss of function. Only the 348 functionally tested variants are scored;
+# the 727 phenotype-inferred variants (Heyne et al. 2020; sodium + calcium) are training data only.
+# Pre-registered BEFORE the run (2026-12-05): primary = stack_plus; primary metric = nested CV.
+model_id: scn_gof_v4
+job: gof
+inferred_data: true
+inferred_calcium: true
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+pca_grid: [8, 16, 32]
+
+feature_sets:
+  domain_plus:  {features: [domain, aa], head: logistic, train_on: plus_inferred}   # REFERENCE
+  esm650_plus:  {features: [esm650], head: logistic, train_on: plus_inferred}       # v3 best, replicated
+  stack_plus:   {head: stack, members: [esm650_plus, domain_plus]}                  # PRIMARY, Rust-exportable
+
+reference_set: domain_plus
+primary: stack_plus
+
+gate_cv:
+  min_test_pathogenic: 100
+  min_test_benign: 150
+  min_auroc: 0.80
+  must_beat: [domain_plus_model]
+  must_beat_significant: true
+
+gate:
+  min_test_pathogenic: 15
+  min_test_benign: 15
+  min_auroc: 0.80
+  must_beat: [domain_plus_model]
+  must_beat_significant: true

@@ -200,6 +200,53 @@ def nested_cv(head, X, y, groups, esm_idx, pca_grid, extra=None) -> np.ndarray:
     return oof
 
 
+# ---------------------------------------------------------------- stacking
+def _logit(p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
+def stack_fit_predict(members, tr, te, y, groups, pca_grid, held):
+    """Fit each member on rows `tr` (+ its inferred rows outside the `held` blocks), tuned by grouped CV;
+    fit a 2nd-level logistic regression on the members' out-of-fold logits; score rows `te`.
+    members: list of (head, X, esm_idx, extra). Returns (test scores, train scores, member settings,
+    stacker, member fit data) -- the last two are used to export one linear head."""
+    oofs, tes, settings, fits = [], [], [], []
+    for head, X, esm_idx, extra in members:
+        sub = None
+        if extra is not None:
+            keep = ~np.isin(extra[2], list(held))
+            sub = (extra[0][keep], extra[1][keep], extra[2][keep])
+        c, _, oof = select(head, X[tr], y[tr], groups[tr], esm_idx, pca_grid, sub)
+        X_fit, y_fit = _with_extra(X[tr], y[tr], sub, held)
+        tes.append(_fit_predict(head, c, X_fit, y_fit, X[te], esm_idx))
+        oofs.append(oof)
+        settings.append(list(c))
+        fits.append((X_fit, y_fit, esm_idx, c))
+    Z_tr, Z_te = _logit(np.stack(oofs, 1)), _logit(np.stack(tes, 1))
+    stacker = LogisticRegression(C=1.0, max_iter=5000, class_weight="balanced").fit(Z_tr, y[tr])
+    return stacker.predict_proba(Z_te)[:, 1], stacker.predict_proba(Z_tr)[:, 1], settings, stacker, fits
+
+
+def stack_nested_cv(members, y, groups, pca_grid) -> np.ndarray:
+    oof = np.zeros(len(y))
+    for tr, te in GroupKFold(N_FOLDS).split(np.zeros(len(y)), y, groups):
+        oof[te] = stack_fit_predict(members, tr, te, y, groups, pca_grid, set(groups[te]))[0]
+    return oof
+
+
+def fold_stack(stacker, fits) -> tuple[np.ndarray, float]:
+    """Linear members + a logistic stacker on their logits = one linear function of the members'
+    concatenated raw features (logit(sigmoid(z)) = z). Returns (w, b) for the Rust engine."""
+    ws, b = [], float(stacker.intercept_[0])
+    for a, (X_fit, y_fit, esm_idx, c) in zip(stacker.coef_[0], fits):
+        pipe = _logistic(esm_idx, X_fit.shape[1], c[0], c[1]).fit(X_fit, y_fit)
+        w_i, b_i = fold_linear(pipe, X_fit.shape[1])
+        ws.append(a * w_i)
+        b += a * b_i
+    return np.concatenate(ws), b
+
+
 # ---------------------------------------------------------------- job
 def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
     t0 = time.time()
@@ -226,7 +273,7 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
     allv = pd.concat([ds, inf], ignore_index=True) if inf is not None else ds
     n = len(ds)
 
-    needs = {f for s in cfg["feature_sets"].values() for f in s["features"]}
+    needs = {f for s in cfg["feature_sets"].values() for f in s.get("features", [])}
     blocks = {"aa": aa_block(allv), "domain": domain_block(allv)}
     models = cfg.get("protein_models") or ({"esm": cfg["protein_model"]} if "protein_model" in cfg else {})
     for name, model_name in models.items():
@@ -239,9 +286,12 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
     trval = split != "test"
     test_groups = set(groups[~trval])
     pca_grid = cfg.get("pca_grid", [8, 16, 32])
+    inputs = {}  # name -> (head, X, esm_idx, extra), reused by stacked sets
     for name, spec in cfg["feature_sets"].items():
         t1 = time.time()
         head = spec.get("head", "logistic")
+        if head == "stack":
+            continue  # after all member sets
         X_all, esm_idx = build(blocks, spec["features"])
         X = X_all[:n]
         extra = None
@@ -252,6 +302,7 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
             use = np.ones(len(inf), bool) if train_on == "plus_inferred" else inf["gene_symbol"].str.startswith("SCN").to_numpy()
             extra = (X_all[n:][use], inf["label"].to_numpy()[use], (inf["pos"] // BLOCK_SIZE).to_numpy()[use])
 
+        inputs[name] = (head, X, esm_idx, extra)
         # Fixed split: tune by grouped CV on train+val, refit on train+val (+ inferred outside test blocks).
         sub = None
         if extra is not None:
@@ -281,6 +332,34 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
         info["feature_sets"][name] = {"features": spec["features"], "head": head,
                                       "train_on": spec.get("train_on", "functional"), "n_columns": X.shape[1],
                                       "setting": list(best), "trainval_cv_auroc": round(float(cv_auc), 4),
+                                      "seconds": round(time.time() - t1, 1)}
+        print(f"[{name}] {info['feature_sets'][name]}")
+
+    # Stacked sets: combine member models' scores with a 2nd-level logistic regression.
+    tr_idx, te_idx = np.where(trval)[0], np.where(~trval)[0]
+    for name, spec in cfg["feature_sets"].items():
+        if spec.get("head") != "stack":
+            continue
+        t1 = time.time()
+        members = [inputs[m] for m in spec["members"]]
+        if any(h != "logistic" for h, *_ in members):
+            raise ValueError(f"{name}: stack members must be logistic sets")
+        te_scores, tr_scores, settings, stacker, fits = stack_fit_predict(
+            members, tr_idx, te_idx, y, groups, pca_grid, test_groups)
+        scores = np.zeros(len(y))
+        scores[tr_idx], scores[te_idx] = tr_scores, te_scores
+        pd.DataFrame({"variant_id": ds["variant_id"], "split": split, "score": scores}).to_csv(
+            out / f"predictions_{name}.csv", index=False)
+        w, b = fold_stack(stacker, fits)
+        feats = [f for m in spec["members"] for f in cfg["feature_sets"][m]["features"]]
+        (out / f"head_{name}.json").write_text(json.dumps({
+            "model_id": f"{cfg['model_id']}:{name}", "kind": "standardized_logistic", "features": feats,
+            "mean": [0.0] * len(w), "scale": [1.0] * len(w), "coef": w.tolist(), "intercept": b}))
+        oof_all = stack_nested_cv(members, y, groups, pca_grid)
+        pd.DataFrame({"variant_id": ds["variant_id"], "score": oof_all}).to_csv(
+            out / f"predictions_oof_{name}.csv", index=False)
+        info["feature_sets"][name] = {"head": "stack", "members": spec["members"], "member_settings": settings,
+                                      "stack_weights": stacker.coef_[0].round(4).tolist(),
                                       "seconds": round(time.time() - t1, 1)}
         print(f"[{name}] {info['feature_sets'][name]}")
 

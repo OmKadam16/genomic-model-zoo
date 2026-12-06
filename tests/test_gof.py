@@ -98,3 +98,34 @@ def test_load_inferred_from_local_file(tmp_path):
                  "SCN2A\t1\tM\tV\tgof\t1\tDEE\nSCN2A\t1\tM\tT\tunknown\t1\tDEE\nCACNA1A\t5\tA\tV\tlof\t1\tEA\n")
     df = scn_gof.load_inferred(t, set())
     assert list(df["variant_id"]) == ["SCN2A:p.M1V"] and df["label"].tolist() == [1]
+
+
+def test_stack_folds_to_one_linear_head():
+    rng = np.random.default_rng(3)
+    n = 200
+    y = rng.integers(0, 2, n)
+    Xa = rng.normal(size=(n, 30)); Xa[:, 0] += y
+    Xb = rng.normal(size=(n, 5)); Xb[:, 1] -= y
+    groups = np.repeat(np.arange(40), 5)
+    members = [("logistic", Xa, list(range(30)), None), ("logistic", Xb, [], None)]
+    tr, te = np.arange(150), np.arange(150, 200)
+    te_scores, _, _, stacker, fits = train_gof.stack_fit_predict(members, tr, te, y, groups, [4], set(groups[te]))
+    w, b = train_gof.fold_stack(stacker, fits)
+    Xcat = np.concatenate([Xa, Xb], axis=1)
+    p = 1 / (1 + np.exp(-(Xcat[te] @ w + b)))
+    assert np.allclose(p, te_scores, atol=1e-4)
+
+
+def test_job_runs_with_stack(tmp_path, monkeypatch):
+    monkeypatch.setattr(train_gof, "esm_block",
+                        lambda df, seqs, name: np.random.default_rng(0).normal(size=(len(df), 32)))
+    monkeypatch.setattr(train_gof, "C_GRID", [0.1])
+    cfg = {"model_id": "t", "protein_models": {"esmx": "x"}, "pca_grid": [4],
+           "feature_sets": {"domain": {"features": ["domain", "aa"]},
+                            "esmx": {"features": ["esmx"]},
+                            "stack": {"head": "stack", "members": ["esmx", "domain"]}}}
+    train_gof.run(cfg, tmp_path)
+    oof = pd.read_csv(tmp_path / "predictions_oof_stack.csv")
+    assert oof["score"].between(0, 1).all() and len(oof) > 300
+    head = json.loads((tmp_path / "head_stack.json").read_text())
+    assert len(head["coef"]) == 32 + len(scn_gof.DOMAIN_GROUPS) + 5 + 1 + 7 + 40
