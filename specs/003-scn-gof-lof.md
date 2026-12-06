@@ -1,6 +1,6 @@
 # Spec 003: Sodium channel gain- vs loss-of-function model (scn_gof_v1)
 
-**Owner:** Om · **PM:** Claude · **Status:** built by PM (2026-12-05), ready to run on Kaggle
+**Owner:** Om · **PM:** Claude · **Status:** run 1 done (2026-12-05), see reports/scn_gof_v1/2026-12-05-run1.md
 
 ## Why
 Pathogenic vs benign is solved for SCN1A (spec 002). What decides treatment is the *direction*
