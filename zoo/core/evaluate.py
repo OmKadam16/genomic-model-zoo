@@ -46,6 +46,18 @@ def _boot_ci(y: np.ndarray, s: np.ndarray, fn, n: int = N_BOOT) -> list[float]:
     return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))] if vals else [float("nan")] * 2
 
 
+def _paired_delta_ci(y: np.ndarray, a: np.ndarray, b: np.ndarray, n: int = N_BOOT) -> list[float]:
+    """95% CI of AUROC(a) - AUROC(b) on the same variants, paired bootstrap."""
+    rng = np.random.default_rng(SEED)
+    vals = []
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        if len(np.unique(y[i])) < 2:
+            continue
+        vals.append(roc_auc_score(y[i], a[i]) - roc_auc_score(y[i], b[i]))
+    return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))] if vals else [float("nan")] * 2
+
+
 def _best_threshold(y: np.ndarray, s: np.ndarray) -> float:
     cands = np.unique(np.quantile(s, np.linspace(0.02, 0.98, 49)))
     scores = [matthews_corrcoef(y, (s >= t).astype(int)) for t in cands]
@@ -86,6 +98,16 @@ def evaluate(dataset: pd.DataFrame, preds: pd.DataFrame, baselines: dict[str, pd
         "model": score_set(test["label"].to_numpy(), test["score"].to_numpy(), thr),
         "baselines": {},
     }
+    # Per variant type (missense, splice, ...), when the dataset says it.
+    if "consequence" in test.columns:
+        by = {}
+        for cons, g in test.groupby("consequence"):
+            y = g["label"].to_numpy()
+            if len(g) >= 10 and len(np.unique(y)) == 2 and min(y.sum(), len(y) - y.sum()) >= 3:
+                by[cons] = score_set(y, g["score"].to_numpy(), None)
+            else:
+                by[cons] = {"n": int(len(g)), "n_pathogenic": int(y.sum()), "note": "too few to score"}
+        report["by_consequence"] = by
     for name, b in baselines.items():
         both = test.merge(b[["variant_id", "score"]].rename(columns={"score": "b"}), on="variant_id")
         if both["label"].nunique() < 2:
@@ -96,6 +118,7 @@ def evaluate(dataset: pd.DataFrame, preds: pd.DataFrame, baselines: dict[str, pd
             "coverage_of_test": round(len(both) / len(test), 4),
             "baseline": score_set(y, both["b"].to_numpy(), None),
             "model_same_variants": score_set(y, both["score"].to_numpy(), None),
+            "auroc_model_minus_baseline_95ci": _paired_delta_ci(y, both["score"].to_numpy(), both["b"].to_numpy()),
         }
     return report
 

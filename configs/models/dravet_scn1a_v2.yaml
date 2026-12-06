@@ -1,0 +1,27 @@
+# Model #1, v2. Spec: specs/002-dravet-scn1a-v2-hybrid.md
+model_id: dravet_scn1a_v2
+disease: Dravet syndrome / SCN1A-related epilepsy
+genes: [SCN1A]
+backbone: InstaDeepAI/nucleotide-transformer-v2-100m-multi-species
+backbone_revision: f34324c6fde36a4f635f0f1f06cac5d25acd6798  # pinned: the model ships its own code
+window_bp: 600
+max_tokens: 128
+batch_size: 64
+reverse_complement: true
+pca_grid: [8, 32, 128]
+baselines:
+  alphamissense: true
+
+# Each set gets its own head and its own predictions file; the evaluator compares them.
+feature_sets:
+  dna:        {features: [dna], head: logistic}                     # v1 control
+  am:         {features: [am, consequence], head: logistic}         # AlphaMissense + variant type
+  hybrid:     {features: [dna, am, consequence], head: logistic}    # Rust-exportable
+  hybrid_gb:  {features: [dna, am, consequence], head: gb}          # non-linear check
+
+primary: hybrid
+gate:
+  min_test_pathogenic: 20
+  min_test_benign: 20
+  min_auroc: 0.85
+  must_beat: [AlphaMissense, am_model]   # am_model = the "am" set's predictions

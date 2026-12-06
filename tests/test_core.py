@@ -51,6 +51,17 @@ def test_evaluate_perfect_model_and_gate():
     assert gate["passed"], gate
 
 
+def test_evaluate_by_consequence_and_paired_delta():
+    df = _toy(n=800)
+    df["consequence"] = np.where(np.arange(len(df)) % 2 == 0, "missense", "splice")
+    preds = pd.DataFrame({"variant_id": df["variant_id"], "score": df["label"] + 0.01})
+    base = pd.DataFrame({"variant_id": df["variant_id"], "score": np.random.default_rng(3).random(len(df))})
+    rep = evaluate(df, preds, {"Random": base})
+    assert set(rep["by_consequence"]) == {"missense", "splice"}
+    lo, hi = rep["baselines"]["Random"]["auroc_model_minus_baseline_95ci"]
+    assert 0 < lo <= hi
+
+
 def test_evaluate_requires_every_test_variant():
     df = _toy()
     preds = pd.DataFrame({"variant_id": df["variant_id"][:10], "score": 0.5})
