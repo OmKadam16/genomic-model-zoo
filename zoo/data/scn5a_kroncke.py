@@ -18,6 +18,7 @@ negative entries), so callers must decide what to trust; see specs/008.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -37,7 +38,7 @@ def download(cache: Path) -> Path:
     if not (dest / DB).exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "clone", "--quiet", "--depth", "1", REPO, str(dest)], check=True,
-                       env={"GIT_LFS_SKIP_SMUDGE": "1", "PATH": "/usr/bin:/bin"})
+                       env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "1"})
         head = subprocess.run(["git", "-C", str(dest), "rev-parse", "HEAD"], check=True,
                               capture_output=True, text=True).stdout.strip()
         if head != COMMIT:
