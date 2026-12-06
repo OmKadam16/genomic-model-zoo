@@ -14,6 +14,18 @@ def test_windows_centered_and_checks_reference():
     assert windows(fasta, "chr1", 51, "N", "A", 10) is None  # wrong reference base
 
 
+def test_fasta_header_renamed_for_ensembl_style(tmp_path):
+    import gzip
+
+    from zoo.data.reference import write_named_fasta
+
+    gz = tmp_path / "x.fa.gz"
+    with gzip.open(gz, "wt") as fh:
+        fh.write(">2 dna:chromosome chromosome:GRCh38:2:1:10:1 REF\nACGTA\nCGTAC\n")
+    write_named_fasta(gz, tmp_path / "x.fa", "chr2")
+    assert (tmp_path / "x.fa").read_text() == ">chr2\nACGTA\nCGTAC\n"
+
+
 def test_reverse_complement():
     assert reverse_complement("AACGT") == "ACGTT"
 
