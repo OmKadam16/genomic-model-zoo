@@ -16,7 +16,8 @@ dependencies = [
 
 [project.optional-dependencies]
 # Installed inside the Kaggle/Colab GPU job, not needed in the Codespace.
-gpu = ["torch", "transformers>=4.40", "pyfaidx>=0.8", "safetensors"]
+# Nucleotide Transformer's remote code needs transformers 4.x (5.x removed helpers it imports).
+gpu = ["torch", "transformers>=4.40,<5", "pyfaidx>=0.8", "safetensors"]
 dev = ["pytest>=8", "kaggle>=1.6", "six"]
 
 [tool.setuptools.packages.find]

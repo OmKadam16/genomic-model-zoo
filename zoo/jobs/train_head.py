@@ -31,14 +31,16 @@ from zoo.data import alphamissense, clinvar
 from zoo.data.reference import fetch_chromosome, windows
 
 
-def embed(seqs: list[str], backbone: str, batch_size: int, max_tokens: int) -> np.ndarray:
+def embed(seqs: list[str], backbone: str, batch_size: int, max_tokens: int,
+          revision: str | None = None) -> np.ndarray:
     import torch
     from transformers import AutoModelForMaskedLM, AutoTokenizer
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Embedding {len(seqs)} sequences on {device}")
-    tok = AutoTokenizer.from_pretrained(backbone, trust_remote_code=True)
-    model = AutoModelForMaskedLM.from_pretrained(backbone, trust_remote_code=True).to(device).eval()
+    # Pinned revision: the model runs its own code, so never pick up unreviewed changes.
+    tok = AutoTokenizer.from_pretrained(backbone, trust_remote_code=True, revision=revision)
+    model = AutoModelForMaskedLM.from_pretrained(backbone, trust_remote_code=True, revision=revision).to(device).eval()
     if device == "cuda":
         model = model.half()
 
@@ -99,8 +101,9 @@ def run(cfg: dict, out: Path, cache: Path) -> None:
     # 3. Embeddings
     t1 = time.time()
     bs, mt = int(cfg.get("batch_size", 64)), int(cfg.get("max_tokens", 128))
-    e_ref = embed(ref_seqs, cfg["backbone"], bs, mt)
-    e_alt = embed(alt_seqs, cfg["backbone"], bs, mt)
+    rev = cfg.get("backbone_revision")
+    e_ref = embed(ref_seqs, cfg["backbone"], bs, mt, rev)
+    e_alt = embed(alt_seqs, cfg["backbone"], bs, mt, rev)
     info["embed_seconds"] = round(time.time() - t1, 1)
     info["variants_per_second_embed"] = round(len(ds) / max(info["embed_seconds"], 1e-6), 1)
     X = np.concatenate([e_alt - e_ref, e_alt], axis=1)

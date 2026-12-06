@@ -3,6 +3,7 @@ model_id: dravet_scn1a
 disease: Dravet syndrome / SCN1A-related epilepsy
 genes: [SCN1A]
 backbone: InstaDeepAI/nucleotide-transformer-v2-100m-multi-species
+backbone_revision: f34324c6fde36a4f635f0f1f06cac5d25acd6798  # pinned: the model ships its own code
 window_bp: 600        # DNA around each variant (100 six-letter tokens)
 max_tokens: 128
 batch_size: 64
