@@ -30,6 +30,7 @@ See [docs/SETUP.md](docs/SETUP.md). In short: open a Codespace, then
 ```bash
 python scripts/kaggle_run.py configs/models/dravet_scn1a.yaml   # trains on Kaggle GPU
 python scripts/evaluate_run.py dravet_scn1a                      # locked scoring
+python scripts/save_results.py dravet_scn1a                      # results -> results/ on GitHub
 ```
 
 ## Repo map
