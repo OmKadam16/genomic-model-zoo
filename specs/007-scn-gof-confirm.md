@@ -1,6 +1,6 @@
 # 007 · Model #2 independent confirmation (frozen v4 heads, never-seen variants)
 
-**Status:** built by PM (2026-12-05), ready to run on Kaggle
+**Status:** run 1 done (2026-12-05): FAILED. See reports/scn_gof_confirm_v1/2026-12-05-run1.md
 **Config:** `configs/models/scn_gof_confirm_v1.yaml` · **Job:** `zoo.jobs.confirm_gof`
 
 ## Why
