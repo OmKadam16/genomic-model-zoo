@@ -29,6 +29,8 @@ def main() -> None:
     cfg = yaml.safe_load((ROOT / "configs" / "models" / f"{model_id}.yaml").read_text())
     if cfg.get("job") == "v5":
         return evaluate_v5(cfg, run, base)
+    if cfg.get("job") == "v6":
+        return evaluate_v6(cfg, run, base)
     gate = cfg.get("gate", {})
 
     preds = sorted(f for f in base.glob("predictions_*.csv") if not f.name.startswith("predictions_oof_"))
@@ -98,6 +100,47 @@ def main() -> None:
         _table(cv_rows, "CV AUROC", ref_name, width, primary)
     if primary:
         print(f"\n* = primary model, chosen before the run. Full numbers: runs/{model_id}/metrics_*.json")
+
+
+def evaluate_v6(cfg: dict, run: Path, base: Path) -> None:
+    """Spec 009: every set scored once on the locked holdout (all rows held out; AUROC for LoF)."""
+    hdir = base / "holdout"
+    ref, am = "esm650", "alphamissense"
+    print("\nSCN5A peak current, LOCKED HOLDOUT (whole 20-residue blocks never seen in training)")
+    print(f"{'set':<17}{'AUROC':>7}  {'95% CI':<16}{'vs esm650 (CI)':<24}{'vs AlphaMissense (CI)':<24}gate")
+    for p in sorted(hdir.glob("predictions_*.csv")):
+        name = p.stem.removeprefix("predictions_")
+        res = {}
+        for tag, refname in (("ref", ref), ("am", am)):
+            if name == refname:
+                continue
+            args = ["--oof", "--dataset", str(hdir / "dataset.csv"), "--predictions", str(p),
+                    "--out", str(run / f"metrics_holdout_{name}_vs_{refname}.json"),
+                    "--baseline", f"{refname}_model={hdir / f'predictions_{refname}.csv'}"]
+            if tag == "ref":
+                args += ["--gate", _gate_file("gate_cv", cfg.get("gate_cv", {}), f"{ref}_model", False)]
+            res[tag] = _call(args)
+        m = res.get("ref") or res["am"]  # the reference itself is scored against the other one
+        if name == ref:
+            args = ["--oof", "--dataset", str(hdir / "dataset.csv"), "--predictions", str(p),
+                    "--out", str(run / f"metrics_holdout_{name}.json"),
+                    "--gate", _gate_file("gate_cv", cfg.get("gate_cv", {}), f"{ref}_model", True)]
+            m = _call(args)
+        auc, ci = m["model"]["auroc"], m["model"]["auroc_95ci"]
+
+        def d(r, refname):
+            b = (r or {}).get("baselines", {}).get(f"{refname}_model")
+            c = b["auroc_model_minus_baseline_95ci"] if b else None
+            return f"[{c[0]:+.3f}, {c[1]:+.3f}]" if c else "-"
+        g = m.get("gate")
+        gs = ("PASS" if g["passed"] else "fail") if g else "-"
+        tag = name + ("*" if name == cfg["primary"] else "")
+        print(f"{tag:<17}{auc:>7.3f}  [{ci[0]:.3f}, {ci[1]:.3f}]  {d(res.get('ref'), ref):<24}"
+              f"{d(res.get('am'), am):<24}{gs}")
+        for why in (g or {}).get("reasons", []):
+            print(f"{'':<19}- {why}")
+    print(f"\n* = primary, chosen before the run. n={m['model']['n_pathogenic'] + m['model']['n_benign']} "
+          f"(LoF {m['model']['n_pathogenic']}). The CI is the honest range, not the headline.")
 
 
 def _call(args: list[str]) -> dict:

@@ -1,0 +1,35 @@
+# Model #2b, v6. Spec: specs/009-scn5a-ensemble-90.md
+# Pre-registered BEFORE the run (2026-12-05), before any v6 model has seen the holdout.
+model_id: scn_gof_v6
+job: v6
+holdout:
+  path: data/external/scn5a_holdout_009.csv
+  sha256: 985e95d6fc24ca5c5b47a1f9129b23f9fdb7af25413240371d402d233cedfd98
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+esm1v_models:
+  - facebook/esm1v_t33_650M_UR90S_1
+  - facebook/esm1v_t33_650M_UR90S_2
+  - facebook/esm1v_t33_650M_UR90S_3
+  - facebook/esm1v_t33_650M_UR90S_4
+  - facebook/esm1v_t33_650M_UR90S_5
+esm650_features: [esm650]
+pca_grid: [8, 16, 32, 64]
+sets:                      # members are scores on the training percentile scale
+  esm650: [esm650]         # REFERENCE 1: the v5 model, retrained on the new training set
+  alphamissense: [am]      # REFERENCE 2
+  esm1v: [esm1v]
+  stack_am_esm650: [esm650, am]
+  stack_all: [esm650, am, esm1v]   # PRIMARY
+primary: stack_all
+references: [esm650, alphamissense]
+# Metric: AUROC for loss of function (LoF = peak current <= 50% WT, or APC peak-current Z <= -2).
+# Pass: primary AUROC >= 0.90 and above the esm650 reference (locked evaluator gate). The 95% CI is always
+# reported; with ~88 variants it spans about +-0.06, so a point estimate of 0.90 means 'roughly 0.84-0.96'.
+# The AlphaMissense comparison is reported (second paired call) but is not part of the gate.
+gate_cv:
+  min_test_pathogenic: 30
+  min_test_benign: 50
+  min_auroc: 0.90
+  must_beat: [esm650_model]
+  must_beat_significant: false

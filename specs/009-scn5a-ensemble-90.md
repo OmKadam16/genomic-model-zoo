@@ -1,6 +1,6 @@
 # 009 · SCN5A peak current: reach AUROC ≥ 0.90 on a fresh test set
 
-**Status:** planned 2026-12-05, starts 2026-12-06 · **Builds on:** spec 008 (v5 passed, 0.836)
+**Status:** revised 2026-12-05 night (see Amendment), code built and tested on fake features · **Builds on:** spec 008 (v5 passed, 0.836)
 
 ## Goal
 Raise the SCN5A peak-current model's AUROC for loss of function from 0.85 to **≥ 0.90**, proven on
@@ -12,6 +12,28 @@ On the 136 O'Neill variants with published AlphaMissense scores: ours 0.852, Alp
 **average of the two 0.903**. They agree only at Spearman 0.55, so they make different mistakes.
 That 0.903 was found after looking at those variants, so it is a lead and proves nothing.
 Realistic ceiling: two labs agree on LoF calls only 84% of the time; 0.90–0.93 is the honest target.
+
+## Amendment (2026-12-05, night): no fresh paper, so a locked holdout
+Checked the three candidate papers. **None gives new variants**: O'Neill 2022 has 51 variants, 50 already
+in our data, all LoF; Ishikawa 2021 has 22 VUS, 21 already in our data (only H1200Y is new); Ye 2024 could
+not be opened. So the test set is **carved from data we already hold**, frozen before any v6 model exists:
+- `data/external/scn5a_holdout_009.csv` (script `scripts/make_holdout_009.py`, seed 20261205),
+  sha256 `985e95d6fc24ca5c5b47a1f9129b23f9fdb7af25413240371d402d233cedfd98`, pinned in the config.
+- **88 variants (33 LoF, 55 not)** in 25 whole 20-residue blocks, drawn only from Kroncke-measured
+  variants (APC label where O'Neill 2026 also measured it). The 143 O'Neill-only variants we looked at in
+  v5 are never in it. Training and tuning exclude these variants **and every variant in the same blocks**,
+  so neighbours cannot leak (harder than a random split).
+- Honest limits: the stack idea was motivated by looking at the 143, a different set; the holdout labels come
+  from sources we already use elsewhere, so this shows generalisation to unseen *regions*, not to a new lab.
+- **CI at n=88 is about +-0.09** (dry run with fake scores of AUROC 0.82 gave [0.71, 0.91]). A lower CI end
+  of 0.90 would need a point estimate near 0.97, which is not realistic. We will report the point estimate
+  and its CI, and call a result "about 0.90, range X to Y" -- never "proven 90".
+- Pass = AUROC >= 0.90 and above the retrained esm650 reference (locked gate); AlphaMissense comparison is
+  reported, not gated.
+- Training merge as designed (within-study percentile ranks, APC preferred, O'Neill 2026 now training),
+  plus a data-quality filter: rows whose stated wild-type residue is not canonical are dropped (Kroncke
+  Y1810A and Y1888A; position 1810 is E).
+- Config: `configs/models/scn_gof_v6.yaml`; job `zoo/jobs/train_v6.py`; five ESM-1v models averaged.
 
 ## Three changes
 1. **Ensemble.** Stack three scores with a small ridge layer: our ESM-2 ridge score, AlphaMissense,
