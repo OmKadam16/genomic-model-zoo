@@ -1,0 +1,349 @@
+variant_id,gene_symbol,aa_pos,aa1,aa2,label,aln_index,domain,consequence,repeat,phenotype,gene,chrom,pos,split,subgroup
+SCN9A:p.Q10R,SCN9A,10,Q,R,1,15,N-terminal,n_term,none,IEM,SCN_family,aln,1500,train,other
+SCN2A:p.D12N,SCN2A,12,D,N,0,15,N-terminal,n_term,none,ASD,SCN_family,aln,1500,train,other
+SCN5A:p.R18W,SCN5A,18,R,W,1,22,N-terminal,n_term,none,LQT3,SCN_family,aln,2200,train,wt_arg
+SCN5A:p.R27H,SCN5A,27,R,H,0,31,N-terminal,n_term,none,BrS,SCN_family,aln,3100,train,wt_arg
+SCN1A:p.E78D,SCN1A,78,E,D,0,86,N-terminal,n_term,none,EPI,SCN_family,aln,8600,train,other
+SCN5A:p.D84N,SCN5A,84,D,N,0,89,N-terminal,n_term,none,BrS,SCN_family,aln,8900,train,other
+SCN2A:p.D82G,SCN2A,82,D,G,0,89,N-terminal,n_term,none,ASD,SCN_family,aln,8900,train,other
+SCN5A:p.F93S,SCN5A,93,F,S,0,99,N-terminal,n_term,none,BrS,SCN_family,aln,9900,train,other
+SCN10A:p.V94G,SCN10A,94,V,G,0,101,N-terminal,n_term,none,AF,SCN_family,aln,10100,val,other
+SCN4A:p.R104H,SCN4A,104,R,H,0,110,N-terminal,n_term,none,CMS,SCN_family,aln,11000,val,wt_arg
+SCN5A:p.R104Q,SCN5A,104,R,Q,0,110,N-terminal,n_term,none,BrS,SCN_family,aln,11000,val,wt_arg
+SCN5A:p.R104W,SCN5A,104,R,W,0,110,N-terminal,n_term,none,BrS,SCN_family,aln,11000,val,wt_arg
+SCN5A:p.R121W,SCN5A,121,R,W,0,127,N-terminal,n_term,none,BrS,SCN_family,aln,12700,train,wt_arg
+SCN5A:p.A124D,SCN5A,124,A,D,0,130,N-terminal,n_term,none,BrS,SCN_family,aln,13000,train,other
+SCN5A:p.V125L,SCN5A,125,V,L,1,131,N-terminal,n_term,none,LQT3,SCN_family,aln,13100,train,other
+SCN5A:p.K126E,SCN5A,126,K,E,0,132,N-terminal,n_term,none,BrS,SCN_family,aln,13200,train,other
+SCN5A:p.L136P,SCN5A,136,L,P,0,142,D1S1,vsd_other,D1,BrS,SCN_family,aln,14200,train,other
+SCN8A:p.M139I,SCN8A,139,M,I,1,144,D1S1,vsd_other,D1,EPI,SCN_family,aln,14400,train,other
+SCN4A:p.I141V,SCN4A,141,I,V,1,147,D1S1,vsd_other,D1,PMC,SCN_family,aln,14700,train,other
+SCN9A:p.I136V,SCN9A,136,I,V,1,147,D1S1,vsd_other,D1,IEM,SCN_family,aln,14700,train,other
+SCN1A:p.M145T,SCN1A,145,M,T,0,154,D1S1,vsd_other,D1,EPI,SCN_family,aln,15400,train,other
+SCN5A:p.E161K,SCN5A,161,E,K,0,171,D1S2,vsd_other,D1,BrS,SCN_family,aln,17100,test,other
+SCN10A:p.Y158D,SCN10A,158,Y,D,1,172,D1S2,vsd_other,D1,AF,SCN_family,aln,17200,test,other
+SCN5A:p.K175N,SCN5A,175,K,N,0,185,D1S2,vsd_other,D1,BrS,SCN_family,aln,18500,train,other
+SCN5A:p.A178G,SCN5A,178,A,G,0,188,D1S2,vsd_other,D1,BrS,SCN_family,aln,18800,train,other
+SCN1A:p.G177A,SCN1A,177,G,A,0,190,D1S2-3 linker,vsd_other,D1,EPI,SCN_family,aln,19000,train,other
+SCN1A:p.G177E,SCN1A,177,G,E,0,190,D1S2-3 linker,vsd_other,D1,EPI,SCN_family,aln,19000,train,other
+SCN5A:p.T187I,SCN5A,187,T,I,0,197,D1S2-3 linker,vsd_other,D1,BrS,SCN_family,aln,19700,train,other
+SCN4A:p.M203K,SCN4A,203,M,K,0,213,D1S3,vsd_other,D1,CMS,SCN_family,aln,21300,train,other
+SCN2A:p.V208E,SCN2A,208,V,E,1,220,D1S3,vsd_other,D1,EPI,SCN_family,aln,22000,test,other
+SCN9A:p.S211P,SCN9A,211,S,P,1,227,D1S3-4 linker,vsd_other,D1,IEM,SCN_family,aln,22700,test,other
+SCN11A:p.R222H,SCN11A,222,R,H,1,230,D1S4,s4,D1,PPN,SCN_family,aln,23000,test,wt_arg
+SCN9A:p.F216S,SCN9A,216,F,S,1,232,D1S4,s4,D1,IEM,SCN_family,aln,23200,test,other
+SCN8A:p.R223G,SCN8A,223,R,G,0,233,D1S4,s4,D1,EPI,SCN_family,aln,23300,test,wt_arg
+SCN5A:p.V223L,SCN5A,223,V,L,0,234,D1S4,s4,D1,BrS,SCN_family,aln,23400,test,other
+SCN4A:p.R225W,SCN4A,225,R,W,0,236,D1S4,s4,D1,CMS,SCN_family,aln,23600,test,wt_arg
+SCN5A:p.R225W,SCN5A,225,R,W,0,236,D1S4,s4,D1,LQT3; BrS,SCN_family,aln,23600,test,wt_arg
+SCN5A:p.R225P,SCN5A,225,R,P,1,236,D1S4,s4,D1,LQT3,SCN_family,aln,23600,test,wt_arg
+SCN5A:p.A226V,SCN5A,226,A,V,0,237,D1S4,s4,D1,BrS,SCN_family,aln,23700,test,other
+SCN1A:p.I227S,SCN1A,227,I,S,0,241,D1S4,s4,D1,EPI,SCN_family,aln,24100,train,other
+SCN9A:p.I228M,SCN9A,228,I,M,1,244,D1S4,s4,D1,SFN,SCN_family,aln,24400,train,other
+SCN2A:p.T236S,SCN2A,236,T,S,1,249,D1S4-5 linker,s4s5_linker,D1,EPI,SCN_family,aln,24900,train,other
+SCN9A:p.I234T,SCN9A,234,I,T,1,250,D1S4-5 linker,s4s5_linker,D1,IEM,SCN_family,aln,25000,train,other
+SCN9A:p.S241T,SCN9A,241,S,T,1,257,D1S4-5 linker,s4s5_linker,D1,IEM,SCN_family,aln,25700,train,other
+SCN10A:p.S242T,SCN10A,242,S,T,1,257,D1S4-5 linker,s4s5_linker,D1,PPN,SCN_family,aln,25700,train,other
+SCN3A:p.L247P,SCN3A,247,L,P,0,261,D1S4-5 linker,s4s5_linker,D1,EPI,SCN_family,aln,26100,train,other
+SCN1A:p.D249E,SCN1A,249,D,E,0,263,D1S4-5 linker,s4s5_linker,D1,EPI,SCN_family,aln,26300,train,other
+SCN1A:p.S259R,SCN1A,259,S,R,0,273,D1S5,s5,D1,EPI,SCN_family,aln,27300,train,other
+SCN2A:p.A263V,SCN2A,263,A,V,1,276,D1S5,s5,D1,EPI,SCN_family,aln,27600,train,other
+SCN1A:p.L263V,SCN1A,263,L,V,1,277,D1S5,s5,D1,FHM,SCN_family,aln,27700,train,other
+SCN8A:p.G269R,SCN8A,269,G,R,0,279,D1S5,s5,D1,NDD,SCN_family,aln,27900,train,other
+SCN5A:p.L276Q,SCN5A,276,L,Q,0,287,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,28700,train,other
+SCN5A:p.R282H,SCN5A,282,R,H,0,293,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,29300,train,wt_arg
+SCN5A:p.R282C,SCN5A,282,R,C,0,293,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,29300,train,wt_arg
+SCN1A:p.T297I,SCN1A,297,T,I,0,312,D1S5-6 linker,s5s6_linker,D1,EPI,SCN_family,aln,31200,val,other
+SCN5A:p.L325R,SCN5A,325,L,R,0,375,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,37500,train,other
+SCN5A:p.C335R,SCN5A,335,C,R,0,385,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,38500,train,other
+SCN5A:p.P336L,SCN5A,336,P,L,0,386,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,38600,train,other
+SCN3A:p.K354Q,SCN3A,354,K,Q,1,393,D1S5-6 linker,s5s6_linker,D1,EPI,SCN_family,aln,39300,train,other
+SCN4A:p.P382T,SCN4A,382,P,T,0,398,D1S5-6 linker,s5s6_linker,D1,CMS,SCN_family,aln,39800,train,other
+SCN5A:p.D349N,SCN5A,349,D,N,0,399,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,39900,train,other
+SCN5A:p.T353I,SCN5A,353,T,I,0,403,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,40300,test,other
+SCN5A:p.D356N,SCN5A,356,D,N,0,406,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,40600,test,other
+SCN5A:p.R367C,SCN5A,367,R,C,0,417,D1-Pore,pore_loop,D1,BrS,SCN_family,aln,41700,test,wt_arg
+SCN2A:p.R379H,SCN2A,379,R,H,0,417,D1-Pore,pore_loop,D1,ASD,SCN_family,aln,41700,test,wt_arg
+SCN5A:p.R367H,SCN5A,367,R,H,0,417,D1-Pore,pore_loop,D1,BrS,SCN_family,aln,41700,test,wt_arg
+SCN5A:p.R367L,SCN5A,367,R,L,0,417,D1-Pore,pore_loop,D1,BrS,SCN_family,aln,41700,test,wt_arg
+SCN5A:p.M369K,SCN5A,369,M,K,0,419,D1-Pore,pore_loop,D1,BrS,SCN_family,aln,41900,test,other
+SCN5A:p.W374G,SCN5A,374,W,G,0,424,D1-Pore,pore_loop,D1,BrS,SCN_family,aln,42400,train,other
+SCN5A:p.R376H,SCN5A,376,R,H,0,426,D1-Pore,pore_loop,D1,BrS,SCN_family,aln,42600,train,wt_arg
+SCN8A:p.N374K,SCN8A,374,N,K,1,426,D1-Pore,pore_loop,D1,EPI,SCN_family,aln,42600,train,other
+SCN1A:p.R393H,SCN1A,393,R,H,0,433,D1S5-6 linker,s5s6_linker,D1,EPI,SCN_family,aln,43300,train,wt_arg
+SCN5A:p.G386R,SCN5A,386,G,R,0,436,D1S5-6 linker,s5s6_linker,D1,BrS,SCN_family,aln,43600,train,other
+SCN11A:p.I381T,SCN11A,381,I,T,1,444,D1S6,s6,D1,SFN,SCN_family,aln,44400,train,other
+SCN5A:p.V396L,SCN5A,396,V,L,0,446,D1S6,s6,D1,BrS,SCN_family,aln,44600,train,other
+SCN10A:p.L388M,SCN10A,388,L,M,0,454,D1S6,s6,D1,SUD,SCN_family,aln,45400,train,other
+SCN4A:p.N440K,SCN4A,440,N,K,1,456,D1S6,s6,D1,PMC; PAM,SCN_family,aln,45600,train,other
+SCN9A:p.N395K,SCN9A,395,N,K,1,456,D1S6,s6,D1,IEM,SCN_family,aln,45600,train,other
+SCN5A:p.N406S,SCN5A,406,N,S,0,456,D1S6,s6,D1,BrS,SCN_family,aln,45600,train,other
+SCN2A:p.V423L,SCN2A,423,V,L,1,461,D1-D2 linker,intracellular_linker,none,EPI,SCN_family,aln,46100,test,other
+SCN4A:p.V445M,SCN4A,445,V,M,1,461,D1-D2 linker,intracellular_linker,none,PMC,SCN_family,aln,46100,test,other
+SCN5A:p.V411M,SCN5A,411,V,M,1,461,D1-D2 linker,intracellular_linker,none,LQT3,SCN_family,aln,46100,test,other
+SCN9A:p.V400M,SCN9A,400,V,M,1,461,D1-D2 linker,intracellular_linker,none,IEM,SCN_family,aln,46100,test,other
+SCN1A:p.Y426N,SCN1A,426,Y,N,0,466,D1-D2 linker,intracellular_linker,none,EPI,SCN_family,aln,46600,test,other
+SCN5A:p.R458C,SCN5A,458,R,C,1,528,D1-D2 linker,intracellular_linker,none,LQT3,SCN_family,aln,52800,train,wt_arg
+SCN5A:p.A551T,SCN5A,551,A,T,0,648,D1-D2 linker,intracellular_linker,none,BrS,SCN_family,aln,64800,train,other
+SCN5A:p.L567Q,SCN5A,567,L,Q,0,664,D1-D2 linker,intracellular_linker,none,BrS,SCN_family,aln,66400,train,other
+SCN5A:p.R569W,SCN5A,569,R,W,1,666,D1-D2 linker,intracellular_linker,none,LQT3,SCN_family,aln,66600,train,wt_arg
+SCN10A:p.L554P,SCN10A,554,L,P,1,685,D1-D2 linker,intracellular_linker,none,PPN,SCN_family,aln,68500,val,other
+SCN5A:p.N592K,SCN5A,592,N,K,0,697,D1-D2 linker,intracellular_linker,none,BrS,SCN_family,aln,69700,val,other
+SCN9A:p.D623N,SCN9A,623,D,N,1,701,D1-D2 linker,intracellular_linker,none,SFN,SCN_family,aln,70100,train,other
+SCN5A:p.L619F,SCN5A,619,L,F,1,724,D1-D2 linker,intracellular_linker,none,LQT3,SCN_family,aln,72400,train,other
+SCN5A:p.R689H,SCN5A,689,R,H,0,800,D1-D2 linker,intracellular_linker,none,BrS,SCN_family,aln,80000,test,wt_arg
+SCN2A:p.T773I,SCN2A,773,T,I,1,842,D2S1,vsd_other,D2,EPI,SCN_family,aln,84200,train,other
+SCN8A:p.T767I,SCN8A,767,T,I,1,842,D2S1,vsd_other,D2,EPI,SCN_family,aln,84200,train,other
+SCN5A:p.M734V,SCN5A,734,M,V,0,845,D2S1,vsd_other,D2,BrS,SCN_family,aln,84500,train,other
+SCN5A:p.A735E,SCN5A,735,A,E,0,846,D2S1,vsd_other,D2,BrS,SCN_family,aln,84600,train,other
+SCN5A:p.A735T,SCN5A,735,A,T,0,846,D2S1,vsd_other,D2,BrS,SCN_family,aln,84600,train,other
+SCN5A:p.A735V,SCN5A,735,A,V,0,846,D2S1,vsd_other,D2,BrS,SCN_family,aln,84600,train,other
+SCN1A:p.E788K,SCN1A,788,E,K,0,848,D2S1-2 linker,vsd_other,D2,EPI,SCN_family,aln,84800,train,other
+SCN1A:p.Y790C,SCN1A,790,Y,C,0,850,D2S1-2 linker,vsd_other,D2,EPI,SCN_family,aln,85000,train,other
+SCN5A:p.E746K,SCN5A,746,E,K,0,857,D2S2,vsd_other,D2,BrS,SCN_family,aln,85700,train,other
+SCN5A:p.G752R,SCN5A,752,G,R,0,863,D2S2,vsd_other,D2,BrS,SCN_family,aln,86300,train,other
+SCN5A:p.D785N,SCN5A,785,D,N,0,896,D2S3,vsd_other,D2,BrS,SCN_family,aln,89600,test,other
+SCN8A:p.G822R,SCN8A,822,G,R,0,897,D2S3,vsd_other,D2,NDD,SCN_family,aln,89700,test,other
+SCN10A:p.R756W,SCN10A,756,R,W,0,921,D2S4,s4,D2,SUD,SCN_family,aln,92100,train,wt_arg
+SCN1A:p.R859H,SCN1A,859,R,H,0,921,D2S4,s4,D2,EPI,SCN_family,aln,92100,train,wt_arg
+SCN4A:p.R669H,SCN4A,669,R,H,0,921,D2S4,s4,D2,HypoPP,SCN_family,aln,92100,train,wt_arg
+SCN1A:p.R859C,SCN1A,859,R,C,0,921,D2S4,s4,D2,EPI,SCN_family,aln,92100,train,wt_arg
+SCN5A:p.R808C,SCN5A,808,R,C,0,921,D2S4,s4,D2,BrS,SCN_family,aln,92100,train,wt_arg
+SCN4A:p.R672G,SCN4A,672,R,G,0,924,D2S4,s4,D2,HypoPP,SCN_family,aln,92400,train,wt_arg
+SCN4A:p.R672H,SCN4A,672,R,H,0,924,D2S4,s4,D2,HypoPP,SCN_family,aln,92400,train,wt_arg
+SCN5A:p.R811H,SCN5A,811,R,H,0,924,D2S4,s4,D2,BrS,SCN_family,aln,92400,train,wt_arg
+SCN3A:p.L855P,SCN3A,855,L,P,1,925,D2S4,s4,D2,fetal akinesia,SCN_family,aln,92500,train,other
+SCN5A:p.L812Q,SCN5A,812,L,Q,0,925,D2S4,s4,D2,BrS,SCN_family,aln,92500,train,other
+SCN1A:p.R865G,SCN1A,865,R,G,1,927,D2S4,s4,D2,EPI,SCN_family,aln,92700,train,wt_arg
+SCN5A:p.K817E,SCN5A,817,K,E,0,930,D2S4,s4,D2,BrS,SCN_family,aln,93000,train,other
+SCN1A:p.T875M,SCN1A,875,T,M,0,937,D2S4-5 linker,s4s5_linker,D2,EPI,SCN_family,aln,93700,train,other
+SCN3A:p.I875T,SCN3A,875,I,T,1,945,D2S4-5 linker,s4s5_linker,D2,EPI/PMG,SCN_family,aln,94500,train,other
+SCN11A:p.G699R,SCN11A,699,G,R,1,950,D2S5,s5,D2,SFN,SCN_family,aln,95000,train,other
+SCN5A:p.L839P,SCN5A,839,L,P,0,952,D2S5,s5,D2,BrS,SCN_family,aln,95200,train,other
+SCN4A:p.T704M,SCN4A,704,T,M,1,956,D2S5,s5,D2,HyperPP; PMC,SCN_family,aln,95600,train,other
+SCN1A:p.F902C,SCN1A,902,F,C,0,964,D2S5,s5,D2,EPI,SCN_family,aln,96400,train,other
+SCN5A:p.F851L,SCN5A,851,F,L,0,964,D2S5,s5,D2,BrS,SCN_family,aln,96400,train,other
+SCN9A:p.V872G,SCN9A,872,V,G,1,969,D2S5-6 linker,s5s6_linker,D2,IEM,SCN_family,aln,96900,train,other
+SCN2A:p.G899S,SCN2A,899,G,S,0,970,D2S5-6 linker,s5s6_linker,D2,EPI,SCN_family,aln,97000,train,other
+SCN1A:p.M909K,SCN1A,909,M,K,0,971,D2S5-6 linker,s5s6_linker,D2,EPI,SCN_family,aln,97100,train,other
+SCN10A:p.R814H,SCN10A,814,R,H,1,979,D2S5-6 linker,s5s6_linker,D2,AF,SCN_family,aln,97900,train,wt_arg
+SCN2A:p.K908E,SCN2A,908,K,E,1,979,D2S5-6 linker,s5s6_linker,D2,EPI,SCN_family,aln,97900,train,other
+SCN5A:p.W879R,SCN5A,879,W,R,0,1002,D2S5-6 linker,s5s6_linker,D2,BrS,SCN_family,aln,100200,val,other
+SCN1A:p.H939Q,SCN1A,939,H,Q,0,1009,D2-Pore,pore_loop,D2,EPI,SCN_family,aln,100900,val,other
+SCN5A:p.I890T,SCN5A,890,I,T,0,1013,D2-Pore,pore_loop,D2,BrS,SCN_family,aln,101300,val,other
+SCN5A:p.F892I,SCN5A,892,F,I,0,1015,D2-Pore,pore_loop,D2,BrS,SCN_family,aln,101500,val,other
+SCN1A:p.R946C,SCN1A,946,R,C,0,1016,D2-Pore,pore_loop,D2,EPI,SCN_family,aln,101600,val,wt_arg
+SCN2A:p.R937C,SCN2A,937,R,C,0,1016,D2-Pore,pore_loop,D2,ASD,SCN_family,aln,101600,val,wt_arg
+SCN1A:p.R946H,SCN1A,946,R,H,0,1016,D2-Pore,pore_loop,D2,EPI,SCN_family,aln,101600,val,wt_arg
+SCN2A:p.R937H,SCN2A,937,R,H,0,1016,D2-Pore,pore_loop,D2,ASD,SCN_family,aln,101600,val,wt_arg
+SCN5A:p.E901K,SCN5A,901,E,K,0,1024,D2-Pore,pore_loop,D2,BrS,SCN_family,aln,102400,train,other
+SCN1A:p.M956T,SCN1A,956,M,T,0,1026,D2-Pore,pore_loop,D2,EPI,SCN_family,aln,102600,train,other
+SCN1A:p.C959R,SCN1A,959,C,R,0,1029,D2S5-6 linker,s5s6_linker,D2,EPI,SCN_family,aln,102900,train,other
+SCN5A:p.S910L,SCN5A,910,S,L,0,1035,D2S5-6 linker,s5s6_linker,D2,BrS,SCN_family,aln,103500,train,other
+SCN10A:p.L867F,SCN10A,867,L,F,0,1041,D2S6,s6,D2,SUD,SCN_family,aln,104100,train,other
+SCN1A:p.G979R,SCN1A,979,G,R,0,1051,D2S6,s6,D2,EPI,SCN_family,aln,105100,train,other
+SCN8A:p.G964R,SCN8A,964,G,R,0,1051,D2S6,s6,D2,NDD,SCN_family,aln,105100,train,other
+SCN5A:p.N927S,SCN5A,927,N,S,0,1052,D2S6,s6,D2,BrS,SCN_family,aln,105200,train,other
+SCN5A:p.L928P,SCN5A,928,L,P,0,1053,D2S6,s6,D2,BrS,SCN_family,aln,105300,train,other
+SCN1A:p.V983A,SCN1A,983,V,A,0,1055,D2S6,s6,D2,EPI,SCN_family,aln,105500,train,other
+SCN1A:p.N985I,SCN1A,985,N,I,0,1057,D2S6,s6,D2,EPI,SCN_family,aln,105700,train,other
+SCN1A:p.L986F,SCN1A,986,L,F,0,1058,D2S6,s6,D2,EPI,SCN_family,aln,105800,train,other
+SCN4A:p.L796V,SCN4A,796,L,V,1,1058,D2S6,s6,D2,PMC,SCN_family,aln,105800,train,other
+SCN5A:p.S941N,SCN5A,941,S,N,1,1066,D2-D3 linker,intracellular_linker,none,LQT3,SCN_family,aln,106600,test,other
+SCN11A:p.N816K,SCN11A,816,N,K,1,1069,D2-D3 linker,intracellular_linker,none,FEP,SCN_family,aln,106900,test,other
+SCN2A:p.E999K,SCN2A,999,E,K,1,1081,D2-D3 linker,intracellular_linker,none,EPI,SCN_family,aln,108100,train,other
+SCN1A:p.N1011I,SCN1A,1011,N,I,0,1084,D2-D3 linker,intracellular_linker,none,EPI,SCN_family,aln,108400,train,other
+SCN5A:p.R965C,SCN5A,965,R,C,0,1091,D2-D3 linker,intracellular_linker,none,BrS,SCN_family,aln,109100,train,wt_arg
+SCN5A:p.R1023H,SCN5A,1023,R,H,0,1156,D2-D3 linker,intracellular_linker,none,BrS,SCN_family,aln,115600,train,wt_arg
+SCN10A:p.P1102S,SCN10A,1102,P,S,1,1312,D2-D3 linker,intracellular_linker,none,SUD,SCN_family,aln,131200,train,other
+SCN5A:p.S1103Y,SCN5A,1103,S,Y,1,1260,D2-D3 linker,intracellular_linker,none,LQT3,SCN_family,aln,126000,test,other
+SCN5A:p.P1177L,SCN5A,1177,P,L,1,1335,D2-D3 linker,intracellular_linker,none,LQT3,SCN_family,aln,133500,train,other
+SCN5A:p.R1193Q,SCN5A,1193,R,Q,0,1351,D2-D3 linker,intracellular_linker,none,LQT3; BrS,SCN_family,aln,135100,train,wt_arg
+SCN5A:p.S1218I,SCN5A,1218,S,I,0,1376,D3S1,vsd_other,D3,BrS,SCN_family,aln,137600,val,other
+SCN5A:p.E1225K,SCN5A,1225,E,K,0,1383,D3S1-2 linker,vsd_other,D3,LQT3; BrS,SCN_family,aln,138300,train,other
+SCN5A:p.R1232W,SCN5A,1232,R,W,0,1390,D3S1-2 linker,vsd_other,D3,BrS,SCN_family,aln,139000,train,wt_arg
+SCN1A:p.M1267I,SCN1A,1267,M,I,0,1412,D3S2,vsd_other,D3,EPI,SCN_family,aln,141200,train,other
+SCN5A:p.G1262S,SCN5A,1262,G,S,0,1420,D3S2-3 linker,vsd_other,D3,BrS,SCN_family,aln,142000,test,other
+SCN5A:p.A1294G,SCN5A,1294,A,G,0,1452,D3S3-4 linker,vsd_other,D3,BrS,SCN_family,aln,145200,train,other
+SCN5A:p.E1295K,SCN5A,1295,E,K,1,1453,D3S3-4 linker,vsd_other,D3,LQT3,SCN_family,aln,145300,train,other
+SCN5A:p.T1304M,SCN5A,1304,T,M,1,1462,D3S4,s4,D3,LQT3,SCN_family,aln,146200,train,other
+SCN2A:p.R1312T,SCN2A,1312,R,T,0,1467,D3S4,s4,D3,EPI,SCN_family,aln,146700,train,wt_arg
+SCN11A:p.L1158P,SCN11A,1158,L,P,1,1472,D3S4,s4,D3,SFN,SCN_family,aln,147200,train,other
+SCN2A:p.R1319Q,SCN2A,1319,R,Q,0,1474,D3S4-5 linker,s4s5_linker,D3,EPI,SCN_family,aln,147400,train,wt_arg
+SCN5A:p.G1319V,SCN5A,1319,G,V,0,1477,D3S4-5 linker,s4s5_linker,D3,BrS,SCN_family,aln,147700,train,other
+SCN5A:p.N1325S,SCN5A,1325,N,S,1,1483,D3S4-5 linker,s4s5_linker,D3,LQT3,SCN_family,aln,148300,test,other
+SCN2A:p.L1330F,SCN2A,1330,L,F,0,1485,D3S4-5 linker,s4s5_linker,D3,EPI,SCN_family,aln,148500,test,other
+SCN5A:p.V1328M,SCN5A,1328,V,M,1,1486,D3S4-5 linker,s4s5_linker,D3,BrS,SCN_family,aln,148600,test,other
+SCN5A:p.A1330P,SCN5A,1330,A,P,1,1488,D3S4-5 linker,s4s5_linker,D3,LQT3,SCN_family,aln,148800,test,other
+SCN4A:p.A1156T,SCN4A,1156,A,T,1,1488,D3S4-5 linker,s4s5_linker,D3,HyperPP; PMC,SCN_family,aln,148800,test,other
+SCN5A:p.A1330T,SCN5A,1330,A,T,1,1488,D3S4-5 linker,s4s5_linker,D3,LQT3,SCN_family,aln,148800,test,other
+SCN3A:p.P1333L,SCN3A,1333,P,L,1,1490,D3S4-5 linker,s4s5_linker,D3,EPI,SCN_family,aln,149000,test,other
+SCN4A:p.P1158L,SCN4A,1158,P,L,1,1490,D3S4-5 linker,s4s5_linker,D3,PAM,SCN_family,aln,149000,test,other
+SCN5A:p.P1332L,SCN5A,1332,P,L,1,1490,D3S4-5 linker,s4s5_linker,D3,LQT3,SCN_family,aln,149000,test,other
+SCN5A:p.S1333Y,SCN5A,1333,S,Y,1,1491,D3S5,s5,D3,LQT3,SCN_family,aln,149100,test,other
+SCN2A:p.S1336Y,SCN2A,1336,S,Y,1,1491,D3S5,s5,D3,EPI,SCN_family,aln,149100,test,other
+SCN8A:p.I1327V,SCN8A,1327,I,V,1,1492,D3S5,s5,D3,EPI,SCN_family,aln,149200,test,other
+SCN2A:p.N1339D,SCN2A,1339,N,D,1,1494,D3S5,s5,D3,EPI,SCN_family,aln,149400,test,other
+SCN8A:p.L1331V,SCN8A,1331,L,V,1,1496,D3S5,s5,D3,EPI,SCN_family,aln,149600,test,other
+SCN11A:p.V1184A,SCN11A,1184,V,A,1,1498,D3S5,s5,D3,PPN,SCN_family,aln,149800,test,other
+SCN5A:p.V1340I,SCN5A,1340,V,I,0,1498,D3S5,s5,D3,BrS,SCN_family,aln,149800,test,other
+SCN1A:p.V1353L,SCN1A,1353,V,L,0,1498,D3S5,s5,D3,EPI,SCN_family,aln,149800,test,other
+SCN5A:p.F1344S,SCN5A,1344,F,S,0,1502,D3S5,s5,D3,BrS,SCN_family,aln,150200,train,other
+SCN5A:p.W1345C,SCN5A,1345,W,C,0,1503,D3S5,s5,D3,BrS,SCN_family,aln,150300,train,other
+SCN5A:p.L1346P,SCN5A,1346,L,P,0,1504,D3S5,s5,D3,BrS,SCN_family,aln,150400,train,other
+SCN1A:p.V1366I,SCN1A,1366,V,I,0,1511,D3S5-6 linker,s5s6_linker,D3,EPI,SCN_family,aln,151100,train,other
+SCN10A:p.A1304T,SCN10A,1304,A,T,1,1515,D3S5-6 linker,s5s6_linker,D3,PPN,SCN_family,aln,151500,train,other
+SCN8A:p.T1360N,SCN8A,1360,T,N,0,1525,D3S5-6 linker,s5s6_linker,D3,NDD,SCN_family,aln,152500,train,other
+SCN5A:p.V1378M,SCN5A,1378,V,M,0,1537,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,153700,train,other
+SCN5A:p.N1380K,SCN5A,1380,N,K,0,1539,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,153900,train,other
+SCN5A:p.S1382I,SCN5A,1382,S,I,0,1541,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,154100,train,other
+SCN4A:p.C1209F,SCN4A,1209,C,F,0,1543,D3S5-6 linker,s5s6_linker,D3,CMS,SCN_family,aln,154300,train,other
+SCN2A:p.C1386R,SCN2A,1386,C,R,0,1543,D3S5-6 linker,s5s6_linker,D3,ASD,SCN_family,aln,154300,train,other
+SCN5A:p.V1405L,SCN5A,1405,V,L,0,1566,D3-Pore,pore_loop,D3,BrS,SCN_family,aln,156600,val,other
+SCN5A:p.V1405M,SCN5A,1405,V,M,0,1566,D3-Pore,pore_loop,D3,BrS,SCN_family,aln,156600,val,other
+SCN5A:p.G1406E,SCN5A,1406,G,E,0,1567,D3-Pore,pore_loop,D3,BrS,SCN_family,aln,156700,val,other
+SCN5A:p.G1406R,SCN5A,1406,G,R,0,1567,D3-Pore,pore_loop,D3,BrS,SCN_family,aln,156700,val,other
+SCN1A:p.G1421W,SCN1A,1421,G,W,0,1569,D3-Pore,pore_loop,D3,EPI,SCN_family,aln,156900,val,other
+SCN2A:p.T1420M,SCN2A,1420,T,M,0,1578,D3-Pore,pore_loop,D3,ASD,SCN_family,aln,157800,val,other
+SCN5A:p.G1420R,SCN5A,1420,G,R,0,1581,D3-Pore,pore_loop,D3,BrS,SCN_family,aln,158100,train,other
+SCN5A:p.G1420V,SCN5A,1420,G,V,0,1581,D3-Pore,pore_loop,D3,BrS,SCN_family,aln,158100,train,other
+SCN5A:p.A1428S,SCN5A,1428,A,S,0,1589,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,158900,train,other
+SCN5A:p.A1428V,SCN5A,1428,A,V,0,1589,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,158900,train,other
+SCN5A:p.D1430N,SCN5A,1430,D,N,0,1591,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,159100,train,other
+SCN5A:p.R1432G,SCN5A,1432,R,G,0,1593,D3S5-6 linker,s5s6_linker,D3,BrS,SCN_family,aln,159300,train,wt_arg
+SCN5A:p.Y1449C,SCN5A,1449,Y,C,0,1610,D3S6,s6,D3,BrS,SCN_family,aln,161000,train,other
+SCN5A:p.T1461S,SCN5A,1461,T,S,0,1622,D3S6,s6,D3,BrS,SCN_family,aln,162200,test,other
+SCN4A:p.V1293I,SCN4A,1293,V,I,1,1629,D3-D4 linker,inactivation_gate,none,PMC,SCN_family,aln,162900,test,other
+SCN2A:p.I1473M,SCN2A,1473,I,M,1,1631,D3-D4 linker,inactivation_gate,none,EPI,SCN_family,aln,163100,test,other
+SCN4A:p.N1297K,SCN4A,1297,N,K,1,1633,D3-D4 linker,inactivation_gate,none,PMC,SCN_family,aln,163300,test,other
+SCN4A:p.N1297S,SCN4A,1297,N,S,1,1633,D3-D4 linker,inactivation_gate,none,PMC,SCN_family,aln,163300,test,other
+SCN4A:p.F1298C,SCN4A,1298,F,C,1,1634,D3-D4 linker,inactivation_gate,none,PAM,SCN_family,aln,163400,test,other
+SCN5A:p.F1473C,SCN5A,1473,F,C,1,1634,D3-D4 linker,inactivation_gate,none,LQT3,SCN_family,aln,163400,test,other
+SCN5A:p.F1473S,SCN5A,1473,F,S,1,1634,D3-D4 linker,inactivation_gate,none,LQT3,SCN_family,aln,163400,test,other
+SCN5A:p.Q1475P,SCN5A,1475,Q,P,1,1636,D3-D4 linker,inactivation_gate,none,LQT3,SCN_family,aln,163600,test,other
+SCN1A:p.Q1489H,SCN1A,1489,Q,H,1,1637,D3-D4 linker,inactivation_gate,none,FHM,SCN_family,aln,163700,test,other
+SCN1A:p.Q1489K,SCN1A,1489,Q,K,1,1637,D3-D4 linker,inactivation_gate,none,FHM,SCN_family,aln,163700,test,other
+SCN5A:p.Q1476R,SCN5A,1476,Q,R,1,1637,D3-D4 linker,inactivation_gate,none,LQT3,SCN_family,aln,163700,test,other
+SCN4A:p.G1306E,SCN4A,1306,G,E,1,1642,D3-D4 linker,inactivation_gate,none,PAM,SCN_family,aln,164200,train,other
+SCN8A:p.G1475R,SCN8A,1475,G,R,1,1642,D3-D4 linker,inactivation_gate,none,EPI,SCN_family,aln,164200,train,other
+SCN1A:p.I1498M,SCN1A,1498,I,M,0,1646,D3-D4 linker,inactivation_gate,none,FHM,SCN_family,aln,164600,train,other
+SCN4A:p.I1310N,SCN4A,1310,I,N,1,1646,D3-D4 linker,inactivation_gate,none,PMC,SCN_family,aln,164600,train,other
+SCN5A:p.F1486L,SCN5A,1486,F,L,1,1647,D3-D4 linker,inactivation_gate,none,LQT3,SCN_family,aln,164700,train,other
+SCN1A:p.F1499L,SCN1A,1499,F,L,1,1647,D3-D4 linker,inactivation_gate,none,FHM,SCN_family,aln,164700,train,other
+SCN1A:p.M1500V,SCN1A,1500,M,V,1,1648,D3-D4 linker,inactivation_gate,none,FHM,SCN_family,aln,164800,train,other
+SCN4A:p.T1313A,SCN4A,1313,T,A,1,1649,D3-D4 linker,inactivation_gate,none,PMC,SCN_family,aln,164900,train,other
+SCN4A:p.T1313M,SCN4A,1313,T,M,1,1649,D3-D4 linker,inactivation_gate,none,PMC,SCN_family,aln,164900,train,other
+SCN3A:p.T1486I,SCN3A,1486,T,I,1,1649,D3-D4 linker,inactivation_gate,none,EPI/PMG,SCN_family,aln,164900,train,other
+SCN8A:p.A1491V,SCN8A,1491,A,V,1,1658,D3-D4 linker,inactivation_gate,none,EPI,SCN_family,aln,165800,train,other
+SCN5A:p.P1506S,SCN5A,1506,P,S,0,1667,D3-D4 linker,inactivation_gate,none,BrS,SCN_family,aln,166700,train,other
+SCN5A:p.R1512W,SCN5A,1512,R,W,0,1673,D3-D4 linker,inactivation_gate,none,BrS,SCN_family,aln,167300,train,wt_arg
+SCN1A:p.R1525Q,SCN1A,1525,R,Q,0,1673,D3-D4 linker,inactivation_gate,none,EPI,SCN_family,aln,167300,train,wt_arg
+SCN5A:p.N1541D,SCN5A,1541,N,D,0,1702,D4S1,vsd_other,D4,BrS,SCN_family,aln,170200,test,other
+SCN4A:p.N1366S,SCN4A,1366,N,S,1,1702,D4S1,vsd_other,D4,PMC,SCN_family,aln,170200,test,other
+SCN1A:p.R1575C,SCN1A,1575,R,C,1,1723,D4S2,vsd_other,D4,EPI,SCN_family,aln,172300,train,wt_arg
+SCN2A:p.I1571T,SCN2A,1571,I,T,1,1729,D4S2,vsd_other,D4,EPI,SCN_family,aln,172900,train,other
+SCN10A:p.V1518I,SCN10A,1518,V,I,0,1731,D4S2,vsd_other,D4,SUD,SCN_family,aln,173100,train,other
+SCN1A:p.E1587K,SCN1A,1587,E,K,0,1735,D4S2,vsd_other,D4,EPI,SCN_family,aln,173500,train,other
+SCN5A:p.E1574K,SCN5A,1574,E,K,0,1735,D4S2,vsd_other,D4,BrS,SCN_family,aln,173500,train,other
+SCN1A:p.R1596C,SCN1A,1596,R,C,0,1744,D4S2-3 linker,vsd_other,D4,EPI,SCN_family,aln,174400,train,wt_arg
+SCN5A:p.R1583C,SCN5A,1583,R,C,0,1744,D4S2-3 linker,vsd_other,D4,BrS,SCN_family,aln,174400,train,wt_arg
+SCN2A:p.Y1589C,SCN2A,1589,Y,C,1,1747,D4S2-3 linker,vsd_other,D4,EPI,SCN_family,aln,174700,train,other
+SCN2A:p.F1597L,SCN2A,1597,F,L,1,1755,D4S3,vsd_other,D4,EPI,SCN_family,aln,175500,train,other
+SCN5A:p.D1595N,SCN5A,1595,D,N,0,1756,D4S3,vsd_other,D4,PCCD; BrS,SCN_family,aln,175600,train,other
+SCN1A:p.V1611F,SCN1A,1611,V,F,1,1759,D4S3,vsd_other,D4,EPI,SCN_family,aln,175900,train,other
+SCN5A:p.S1609L,SCN5A,1609,S,L,1,1770,D4S3-4 linker,vsd_other,D4,LQT3,SCN_family,aln,177000,train,other
+SCN1A:p.L1624P,SCN1A,1624,L,P,1,1772,D4S3-4 linker,vsd_other,D4,FHM,SCN_family,aln,177200,train,other
+SCN4A:p.V1442E,SCN4A,1442,V,E,0,1780,D4S3-4 linker,vsd_other,D4,CMS,SCN_family,aln,178000,val,other
+SCN1A:p.P1632S,SCN1A,1632,P,S,0,1782,D4S3-4 linker,vsd_other,D4,EPI,SCN_family,aln,178200,val,other
+SCN2A:p.P1622S,SCN2A,1622,P,S,0,1782,D4S3-4 linker,vsd_other,D4,EPI,SCN_family,aln,178200,val,other
+SCN2A:p.T1623N,SCN2A,1623,T,N,1,1783,D4S3-4 linker,vsd_other,D4,EPI,SCN_family,aln,178300,val,other
+SCN5A:p.T1620M,SCN5A,1620,T,M,0,1783,D4S3-4 linker,vsd_other,D4,BrS,SCN_family,aln,178300,val,other
+SCN3A:p.R1621G,SCN3A,1621,R,G,1,1786,D4S4,s4,D4,EPI/PMG,SCN_family,aln,178600,val,wt_arg
+SCN3A:p.R1621Q,SCN3A,1621,R,Q,1,1786,D4S4,s4,D4,EPI/PMG,SCN_family,aln,178600,val,wt_arg
+SCN5A:p.R1623Q,SCN5A,1623,R,Q,1,1786,D4S4,s4,D4,LQT3,SCN_family,aln,178600,val,wt_arg
+SCN8A:p.R1617Q,SCN8A,1617,R,Q,1,1786,D4S4,s4,D4,EPI,SCN_family,aln,178600,val,wt_arg
+SCN4A:p.R1451C,SCN4A,1451,R,C,0,1789,D4S4,s4,D4,HypoPP,SCN_family,aln,178900,val,wt_arg
+SCN5A:p.R1626P,SCN5A,1626,R,P,1,1789,D4S4,s4,D4,LQT3,SCN_family,aln,178900,val,wt_arg
+SCN4A:p.R1451L,SCN4A,1451,R,L,0,1789,D4S4,s4,D4,PMC,SCN_family,aln,178900,val,wt_arg
+SCN8A:p.R1620L,SCN8A,1620,R,L,0,1789,D4S4,s4,D4,ASD,SCN_family,aln,178900,val,wt_arg
+SCN8A:p.A1622D,SCN8A,1622,A,D,1,1791,D4S4,s4,D4,ASD,SCN_family,aln,179100,val,other
+SCN5A:p.R1629Q,SCN5A,1629,R,Q,0,1792,D4S4,s4,D4,BrS,SCN_family,aln,179200,val,wt_arg
+SCN4A:p.R1454W,SCN4A,1454,R,W,0,1792,D4S4,s4,D4,CMS,SCN_family,aln,179200,val,wt_arg
+SCN5A:p.G1631D,SCN5A,1631,G,D,1,1794,D4S4,s4,D4,LQT3,SCN_family,aln,179400,val,other
+SCN5A:p.R1632C,SCN5A,1632,R,C,0,1795,D4S4,s4,D4,BrS,SCN_family,aln,179500,val,wt_arg
+SCN4A:p.R1457H,SCN4A,1457,R,H,0,1795,D4S4,s4,D4,CMS,SCN_family,aln,179500,val,wt_arg
+SCN10A:p.R1588Q,SCN10A,1588,R,Q,0,1801,D4S4-5 linker,s4s5_linker,D4,AF,SCN_family,aln,180100,train,wt_arg
+SCN5A:p.G1642E,SCN5A,1642,G,E,0,1805,D4S4-5 linker,s4s5_linker,D4,BrS,SCN_family,aln,180500,train,other
+SCN1A:p.I1656M,SCN1A,1656,I,M,0,1806,D4S4-5 linker,s4s5_linker,D4,EPI,SCN_family,aln,180600,train,other
+SCN1A:p.R1657C,SCN1A,1657,R,C,0,1807,D4S4-5 linker,s4s5_linker,D4,EPI,SCN_family,aln,180700,train,wt_arg
+SCN5A:p.R1644C,SCN5A,1644,R,C,0,1807,D4S4-5 linker,s4s5_linker,D4,BrS,SCN_family,aln,180700,train,wt_arg
+SCN8A:p.R1638C,SCN8A,1638,R,C,0,1807,D4S4-5 linker,s4s5_linker,D4,NDD,SCN_family,aln,180700,train,wt_arg
+SCN5A:p.R1644H,SCN5A,1644,R,H,1,1807,D4S4-5 linker,s4s5_linker,D4,LQT3,SCN_family,aln,180700,train,wt_arg
+SCN3A:p.F1646C,SCN3A,1646,F,C,1,1811,D4S4-5 linker,s4s5_linker,D4,EPI/PMG,SCN_family,aln,181100,train,other
+SCN1A:p.F1661L,SCN1A,1661,F,L,1,1811,D4S4-5 linker,s4s5_linker,D4,FHM,SCN_family,aln,181100,train,other
+SCN4A:p.F1473S,SCN4A,1473,F,S,1,1811,D4S4-5 linker,s4s5_linker,D4,PMC,SCN_family,aln,181100,train,other
+SCN1A:p.M1664K,SCN1A,1664,M,K,0,1814,D4S4-5 linker,s4s5_linker,D4,EPI,SCN_family,aln,181400,train,other
+SCN5A:p.M1652R,SCN5A,1652,M,R,1,1815,D4S4-5 linker,s4s5_linker,D4,LQT3,SCN_family,aln,181500,train,other
+SCN2A:p.P1658S,SCN2A,1658,P,S,0,1818,D4S4-5 linker,s4s5_linker,D4,EPI,SCN_family,aln,181800,train,other
+SCN5A:p.A1656D,SCN5A,1656,A,D,1,1819,D4S5,s5,D4,LQT3,SCN_family,aln,181900,train,other
+SCN5A:p.I1660V,SCN5A,1660,I,V,0,1823,D4S5,s5,D4,BrS,SCN_family,aln,182300,train,other
+SCN1A:p.G1674R,SCN1A,1674,G,R,0,1824,D4S5,s5,D4,EPI,SCN_family,aln,182400,train,other
+SCN5A:p.G1661R,SCN5A,1661,G,R,0,1824,D4S5,s5,D4,BrS,SCN_family,aln,182400,train,other
+SCN5A:p.V1667I,SCN5A,1667,V,I,1,1830,D4S5,s5,D4,LQT3,SCN_family,aln,183000,train,other
+SCN3A:p.Y1669C,SCN3A,1669,Y,C,0,1834,D4S5,s5,D4,ASD,SCN_family,aln,183400,train,other
+SCN1A:p.A1685D,SCN1A,1685,A,D,0,1835,D4S5,s5,D4,EPI,SCN_family,aln,183500,train,other
+SCN1A:p.A1685V,SCN1A,1685,A,V,0,1835,D4S5,s5,D4,EPI,SCN_family,aln,183500,train,other
+SCN5A:p.S1672Y,SCN5A,1672,S,Y,0,1835,D4S5,s5,D4,BrS,SCN_family,aln,183500,train,other
+SCN10A:p.D1639N,SCN10A,1639,D,N,0,1852,D4S5-6 linker,s5s6_linker,D4,SFN,SCN_family,aln,185200,test,other
+SCN5A:p.D1690N,SCN5A,1690,D,N,0,1853,D4S5-6 linker,s5s6_linker,D4,BrS,SCN_family,aln,185300,test,other
+SCN1A:p.T1709I,SCN1A,1709,T,I,0,1859,D4-Pore,pore_loop,D4,EPI,SCN_family,aln,185900,test,other
+SCN5A:p.T1709M,SCN5A,1709,T,M,0,1872,D4-Pore,pore_loop,D4,LQT3; BrS,SCN_family,aln,187200,train,other
+SCN5A:p.G1712C,SCN5A,1712,G,C,0,1875,D4-Pore,pore_loop,D4,BrS,SCN_family,aln,187500,train,other
+SCN10A:p.G1662S,SCN10A,1662,G,S,1,1875,D4-Pore,pore_loop,D4,SFN,SCN_family,aln,187500,train,other
+SCN5A:p.D1714G,SCN5A,1714,D,G,0,1877,D4-Pore,pore_loop,D4,BrS,SCN_family,aln,187700,train,other
+SCN5A:p.N1722D,SCN5A,1722,N,D,0,1885,D4S5-6 linker,s5s6_linker,D4,BrS,SCN_family,aln,188500,train,other
+SCN5A:p.P1730H,SCN5A,1730,P,H,0,1893,D4S5-6 linker,s5s6_linker,D4,BrS,SCN_family,aln,189300,train,other
+SCN1A:p.G1749E,SCN1A,1749,G,E,0,1899,D4S5-6 linker,s5s6_linker,D4,EPI,SCN_family,aln,189900,train,other
+SCN5A:p.G1740R,SCN5A,1740,G,R,0,1904,D4S5-6 linker,s5s6_linker,D4,BrS,SCN_family,aln,190400,test,other
+SCN5A:p.G1743R,SCN5A,1743,G,R,0,1907,D4S5-6 linker,s5s6_linker,D4,BrS,SCN_family,aln,190700,test,other
+SCN5A:p.G1748D,SCN5A,1748,G,D,0,1912,D4S6,s6,D4,BrS,SCN_family,aln,191200,test,other
+SCN1A:p.F1765L,SCN1A,1765,F,L,0,1915,D4S6,s6,D4,EPI,SCN_family,aln,191500,test,other
+SCN10A:p.I1706V,SCN10A,1706,I,V,1,1920,D4S6,s6,D4,SFN,SCN_family,aln,192000,train,other
+SCN1A:p.F1774S,SCN1A,1774,F,S,1,1924,D4S6,s6,D4,FHM,SCN_family,aln,192400,train,other
+SCN5A:p.I1762A,SCN5A,1762,I,A,1,1926,D4S6,s6,D4,LQT3,SCN_family,aln,192600,train,other
+SCN5A:p.V1763M,SCN5A,1763,V,M,1,1927,D4S6,s6,D4,LQT3,SCN_family,aln,192700,train,other
+SCN8A:p.V1758A,SCN8A,1758,V,A,0,1928,D4S6,s6,D4,EPI,SCN_family,aln,192800,train,other
+SCN5A:p.V1764M,SCN5A,1764,V,M,1,1928,D4S6,s6,D4,LQT3,SCN_family,aln,192800,train,other
+SCN3A:p.M1765I,SCN3A,1765,M,I,1,1930,D4S6,s6,D4,EPI/PMG,SCN_family,aln,193000,train,other
+SCN8A:p.M1760I,SCN8A,1760,M,I,1,1930,D4S6,s6,D4,EPI,SCN_family,aln,193000,train,other
+SCN5A:p.Y1767C,SCN5A,1767,Y,C,1,1931,D4S6,s6,D4,LQT3,SCN_family,aln,193100,train,other
+SCN5A:p.I1768V,SCN5A,1768,I,V,1,1932,D4S6,s6,D4,LQT3,SCN_family,aln,193200,train,other
+SCN2A:p.A1773T,SCN2A,1773,A,T,0,1933,D4S6,s6,D4,EPI,SCN_family,aln,193300,train,other
+SCN3A:p.V1769A,SCN3A,1769,V,A,1,1934,D4S6,s6,D4,EPI,SCN_family,aln,193400,train,other
+SCN5A:p.N1774D,SCN5A,1774,N,D,1,1938,C-terminal,c_term,none,LQT3,SCN_family,aln,193800,train,other
+SCN8A:p.N1768D,SCN8A,1768,N,D,1,1938,C-terminal,c_term,none,EPI,SCN_family,aln,193800,train,other
+SCN5A:p.S1787N,SCN5A,1787,S,N,1,1951,C-terminal,c_term,none,LQT3,SCN_family,aln,195100,train,other
+SCN5A:p.Y1795C,SCN5A,1795,Y,C,1,1959,C-terminal,c_term,none,LQT3,SCN_family,aln,195900,train,other
+SCN5A:p.Y1795H,SCN5A,1795,Y,H,0,1959,C-terminal,c_term,none,BrS,SCN_family,aln,195900,train,other
+SCN2A:p.E1803G,SCN2A,1803,E,G,1,1963,C-terminal,c_term,none,EPI,SCN_family,aln,196300,train,other
+SCN4A:p.Q1633E,SCN4A,1633,Q,E,1,1971,C-terminal,c_term,none,PAM,SCN_family,aln,197100,train,other
+SCN1A:p.F1831S,SCN1A,1831,F,S,0,1981,C-terminal,c_term,none,EPI,SCN_family,aln,198100,val,other
+SCN5A:p.L1825P,SCN5A,1825,L,P,0,1989,C-terminal,c_term,none,LQT3,SCN_family,aln,198900,val,other
+SCN5A:p.Q1832E,SCN5A,1832,Q,E,0,1996,C-terminal,c_term,none,BrS,SCN_family,aln,199600,val,other
+SCN5A:p.C1850S,SCN5A,1850,C,S,0,2014,C-terminal,c_term,none,BrS,SCN_family,aln,201400,train,other
+SCN1A:p.D1866Y,SCN1A,1866,D,Y,1,2016,C-terminal,c_term,none,EPI,SCN_family,aln,201600,train,other
+SCN2A:p.M1879T,SCN2A,1879,M,T,1,2039,C-terminal,c_term,none,EPI,SCN_family,aln,203900,train,other
+SCN8A:p.R1872L,SCN8A,1872,R,L,1,2042,C-terminal,c_term,none,EPI,SCN_family,aln,204200,test,wt_arg
+SCN2A:p.R1882G,SCN2A,1882,R,G,1,2042,C-terminal,c_term,none,EPI,SCN_family,aln,204200,test,wt_arg
+SCN2A:p.R1882Q,SCN2A,1882,R,Q,1,2042,C-terminal,c_term,none,EPI,SCN_family,aln,204200,test,wt_arg
+SCN8A:p.R1872Q,SCN8A,1872,R,Q,1,2042,C-terminal,c_term,none,EPI,SCN_family,aln,204200,test,wt_arg
+SCN8A:p.R1872W,SCN8A,1872,R,W,1,2042,C-terminal,c_term,none,EPI,SCN_family,aln,204200,test,wt_arg
+SCN5A:p.R1897W,SCN5A,1897,R,W,0,2061,C-terminal,c_term,none,LQT3,SCN_family,aln,206100,train,wt_arg
+SCN5A:p.R1898C,SCN5A,1898,R,C,0,2062,C-terminal,c_term,none,BrS,SCN_family,aln,206200,train,wt_arg
+SCN1A:p.Q1923R,SCN1A,1923,Q,R,0,2073,IQ,c_term,none,EPI,SCN_family,aln,207300,train,other
+SCN1A:p.R1927G,SCN1A,1927,R,G,0,2077,IQ,c_term,none,EPI,SCN_family,aln,207700,train,wt_arg
+SCN1A:p.T1934I,SCN1A,1934,T,I,0,2084,IQ,c_term,none,EPI,SCN_family,aln,208400,train,other
+SCN10A:p.A1886V,SCN10A,1886,A,V,1,2102,C-terminal,c_term,none,AF,SCN_family,aln,210200,test,other
+SCN5A:p.I1968S,SCN5A,1968,I,S,0,2139,C-terminal,c_term,none,BrS,SCN_family,aln,213900,train,other
+SCN5A:p.F2004L,SCN5A,2004,F,L,0,2176,C-terminal,c_term,none,LQT3; BrS,SCN_family,aln,217600,train,other
+SCN5A:p.P2006A,SCN5A,2006,P,A,1,2178,C-terminal,c_term,none,LQT3,SCN_family,aln,217800,train,other

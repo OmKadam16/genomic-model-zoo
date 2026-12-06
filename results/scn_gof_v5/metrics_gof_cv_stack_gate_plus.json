@@ -1,0 +1,86 @@
+{
+  "mode": "out_of_fold",
+  "model": {
+    "n": 348,
+    "n_pathogenic": 138,
+    "n_benign": 210,
+    "auroc": 0.7304002760524498,
+    "auprc": 0.6391625534148653,
+    "auroc_95ci": [
+      0.6745714686455321,
+      0.780996389100534
+    ]
+  },
+  "baselines": {
+    "stack_plus_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 348,
+        "n_pathogenic": 138,
+        "n_benign": 210,
+        "auroc": 0.7302277432712215,
+        "auprc": 0.6388971124291091,
+        "auroc_95ci": [
+          0.6746075204255564,
+          0.7809929550345999
+        ]
+      },
+      "model_same_variants": {
+        "n": 348,
+        "n_pathogenic": 138,
+        "n_benign": 210,
+        "auroc": 0.7304002760524498,
+        "auprc": 0.6391625534148653,
+        "auroc_95ci": [
+          0.6745714686455321,
+          0.780996389100534
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.0004069734629785271,
+        0.0006977096477066316
+      ]
+    }
+  },
+  "by_subgroup": {
+    "other": {
+      "n": 275,
+      "n_pathogenic": 119,
+      "n_benign": 156,
+      "auroc": 0.7449903038138332,
+      "auprc": 0.6773682407295826,
+      "auroc_95ci": [
+        0.6882783281958214,
+        0.797619445574332
+      ],
+      "reference_auroc": 0.744667097608274,
+      "auroc_model_minus_reference_95ci": [
+        -5.5285826058171224e-05,
+        0.000968004908835912
+      ]
+    },
+    "wt_arg": {
+      "n": 73,
+      "n_pathogenic": 19,
+      "n_benign": 54,
+      "auroc": 0.5740740740740741,
+      "auprc": 0.297357037795453,
+      "auroc_95ci": [
+        0.4394075002882508,
+        0.7081295715778474
+      ],
+      "reference_auroc": 0.5760233918128654,
+      "auroc_model_minus_reference_95ci": [
+        -0.009462936156459278,
+        0.0
+      ]
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.730 below 0.8",
+      "beats stack_plus_model only within noise (95% CI of the difference includes 0)"
+    ]
+  }
+}

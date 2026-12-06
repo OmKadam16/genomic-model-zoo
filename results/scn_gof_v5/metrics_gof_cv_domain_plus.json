@@ -1,0 +1,86 @@
+{
+  "mode": "out_of_fold",
+  "model": {
+    "n": 348,
+    "n_pathogenic": 138,
+    "n_benign": 210,
+    "auroc": 0.6735679779158039,
+    "auprc": 0.536863931380307,
+    "auroc_95ci": [
+      0.6189038810056838,
+      0.7295837326845301
+    ]
+  },
+  "baselines": {
+    "stack_plus_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 348,
+        "n_pathogenic": 138,
+        "n_benign": 210,
+        "auroc": 0.7302277432712215,
+        "auprc": 0.6388971124291091,
+        "auroc_95ci": [
+          0.6746075204255564,
+          0.7809929550345999
+        ]
+      },
+      "model_same_variants": {
+        "n": 348,
+        "n_pathogenic": 138,
+        "n_benign": 210,
+        "auroc": 0.6735679779158039,
+        "auprc": 0.536863931380307,
+        "auroc_95ci": [
+          0.6189038810056838,
+          0.7295837326845301
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.10918644999054292,
+        -0.0011866713663856655
+      ]
+    }
+  },
+  "by_subgroup": {
+    "other": {
+      "n": 275,
+      "n_pathogenic": 119,
+      "n_benign": 156,
+      "auroc": 0.680456798103857,
+      "auprc": 0.5706249485601509,
+      "auroc_95ci": [
+        0.6173569685054858,
+        0.7420592946205105
+      ],
+      "reference_auroc": 0.744667097608274,
+      "auroc_model_minus_reference_95ci": [
+        -0.12364328646560054,
+        -0.004519431772140403
+      ]
+    },
+    "wt_arg": {
+      "n": 73,
+      "n_pathogenic": 19,
+      "n_benign": 54,
+      "auroc": 0.5380116959064327,
+      "auprc": 0.27226354168684574,
+      "auroc_95ci": [
+        0.4008027534113061,
+        0.6765597357363998
+      ],
+      "reference_auroc": 0.5760233918128654,
+      "auroc_model_minus_reference_95ci": [
+        -0.17192173479561318,
+        0.09272215763775865
+      ]
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.674 below 0.8",
+      "does not beat stack_plus_model on the same test variants"
+    ]
+  }
+}

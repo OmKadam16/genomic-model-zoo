@@ -1,0 +1,98 @@
+{
+  "model_id": "scn_gof_v5",
+  "embed_seconds": {
+    "quant_esm650": 193.0
+  },
+  "quant": {
+    "n_train_rows": 431,
+    "n_test_rows": 143,
+    "test_subgroups": {
+      "novel_position": 113,
+      "seen_position": 30
+    },
+    "tasks": {
+      "peak": {
+        "n_train": 362,
+        "n_test": 143,
+        "sets": {
+          "domain_ref": {
+            "setting": [
+              null,
+              100.0
+            ],
+            "train_cv_spearman": 0.3601
+          },
+          "esm650": {
+            "setting": [
+              64,
+              0.1
+            ],
+            "train_cv_spearman": 0.454
+          },
+          "esm650_all": {
+            "setting": [
+              64,
+              100.0
+            ],
+            "train_cv_spearman": 0.4362
+          }
+        }
+      },
+      "act": {
+        "n_train": 322,
+        "n_test": 105,
+        "sets": {
+          "domain_ref": {
+            "setting": [
+              null,
+              1000.0
+            ],
+            "train_cv_spearman": 0.071
+          },
+          "esm650": {
+            "setting": [
+              32,
+              0.1
+            ],
+            "train_cv_spearman": 0.1009
+          },
+          "esm650_all": {
+            "setting": [
+              32,
+              1000.0
+            ],
+            "train_cv_spearman": 0.1015
+          }
+        }
+      },
+      "inact": {
+        "n_train": 348,
+        "n_test": 107,
+        "sets": {
+          "domain_ref": {
+            "setting": [
+              null,
+              100.0
+            ],
+            "train_cv_spearman": 0.1217
+          },
+          "esm650": {
+            "setting": [
+              8,
+              0.1
+            ],
+            "train_cv_spearman": 0.0631
+          },
+          "esm650_all": {
+            "setting": [
+              64,
+              10.0
+            ],
+            "train_cv_spearman": 0.1734
+          }
+        }
+      }
+    }
+  },
+  "total_seconds": 1011.4
+}

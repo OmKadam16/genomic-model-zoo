@@ -1,0 +1,130 @@
+{
+  "model_id": "scn_gof_v5",
+  "n": 348,
+  "n_gof": 138,
+  "split_counts": {
+    "test": {
+      "count": 75,
+      "sum": 45
+    },
+    "train": {
+      "count": 229,
+      "sum": 84
+    },
+    "val": {
+      "count": 44,
+      "sum": 9
+    }
+  },
+  "feature_sets": {
+    "domain_plus": {
+      "features": [
+        "domain",
+        "aa"
+      ],
+      "head": "logistic",
+      "train_on": "plus_inferred",
+      "n_columns": 65,
+      "setting": [
+        null,
+        0.0001
+      ],
+      "trainval_cv_auroc": 0.5786,
+      "seconds": 1.5
+    },
+    "gate_plus": {
+      "features": [
+        "domain",
+        "aa",
+        "gate"
+      ],
+      "head": "logistic",
+      "train_on": "plus_inferred",
+      "n_columns": 75,
+      "setting": [
+        null,
+        0.01
+      ],
+      "trainval_cv_auroc": 0.581,
+      "seconds": 1.8
+    },
+    "esm650_plus": {
+      "features": [
+        "esm650"
+      ],
+      "head": "logistic",
+      "train_on": "plus_inferred",
+      "n_columns": 3840,
+      "setting": [
+        32,
+        0.03
+      ],
+      "trainval_cv_auroc": 0.718,
+      "seconds": 145.2
+    },
+    "stack_plus": {
+      "head": "stack",
+      "members": [
+        "esm650_plus",
+        "domain_plus"
+      ],
+      "member_settings": [
+        [
+          32,
+          0.03
+        ],
+        [
+          null,
+          0.0001
+        ]
+      ],
+      "stack_weights": [
+        0.9838,
+        -0.2864
+      ],
+      "seconds": 146.9
+    },
+    "stack_gate_plus": {
+      "head": "stack",
+      "members": [
+        "esm650_plus",
+        "gate_plus"
+      ],
+      "member_settings": [
+        [
+          32,
+          0.03
+        ],
+        [
+          null,
+          0.01
+        ]
+      ],
+      "stack_weights": [
+        1.1391,
+        -0.3035
+      ],
+      "seconds": 146.7
+    }
+  },
+  "embed_seconds": {
+    "esm650": 283.8
+  },
+  "n_inferred": 727,
+  "n_inferred_gof": 256,
+  "n_inferred_by_gene": {
+    "SCN1A": 343,
+    "SCN2A": 74,
+    "CACNA1A": 70,
+    "CACNA1F": 47,
+    "SCN8A": 38,
+    "SCN4A": 33,
+    "CACNA1D": 31,
+    "SCN9A": 28,
+    "SCN5A": 24,
+    "CACNA1C": 16,
+    "CACNA1E": 14,
+    "CACNA1S": 9
+  },
+  "total_seconds": 726.5
+}

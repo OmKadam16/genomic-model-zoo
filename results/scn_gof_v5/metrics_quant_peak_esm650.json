@@ -1,0 +1,63 @@
+{
+  "mode": "regression",
+  "model": {
+    "n": 143,
+    "spearman": 0.6223782609189609,
+    "spearman_95ci": [
+      0.5119067611776839,
+      0.7092522168452988
+    ],
+    "pearson": 0.6242920928553214
+  },
+  "baselines": {
+    "domain_ref_model": {
+      "baseline": {
+        "n": 143,
+        "spearman": 0.5056084671286879,
+        "spearman_95ci": [
+          0.3694191906970561,
+          0.6156448729513352
+        ],
+        "pearson": 0.5165830995634675
+      },
+      "spearman_model_minus_baseline_95ci": [
+        0.04358632734883831,
+        0.2040984171300379
+      ]
+    }
+  },
+  "by_subgroup": {
+    "novel_position": {
+      "n": 113,
+      "spearman": 0.5830477743030142,
+      "spearman_95ci": [
+        0.44015655104099766,
+        0.6878917491694027
+      ],
+      "pearson": 0.5945310809454747,
+      "reference_spearman": 0.44244460709295363,
+      "spearman_model_minus_reference_95ci": [
+        0.047066441701757715,
+        0.24313399712929332
+      ]
+    },
+    "seen_position": {
+      "n": 30,
+      "spearman": 0.7432703003337041,
+      "spearman_95ci": [
+        0.5247114093959733,
+        0.8413425540596693
+      ],
+      "pearson": 0.7231298825445014,
+      "reference_spearman": 0.7254727474972191,
+      "spearman_model_minus_reference_95ci": [
+        -0.16214347805804036,
+        0.20195252022710275
+      ]
+    }
+  },
+  "gate": {
+    "passed": true,
+    "reasons": []
+  }
+}
