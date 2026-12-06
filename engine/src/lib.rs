@@ -10,6 +10,7 @@
 //! or Candle), so a VCF goes in and scores come out with no Python at all.
 
 pub mod esm;
+pub mod release;
 
 use anyhow::{bail, Context, Result};
 use rayon::prelude::*;

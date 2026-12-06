@@ -48,6 +48,26 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Recompute the release score from the nine member scores (JSON list of objects) using the exported bundle.
+    Scn5aBundle {
+        #[arg(long)]
+        bundle: PathBuf,
+        #[arg(long)]
+        members: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Look up SCN5A missense variants in the release table (fast path).
+    Scn5a {
+        #[arg(long)]
+        table: PathBuf,
+        /// Variants, comma separated: R1193Q, p.Arg1193Gln, SCN5A:p.R1193Q
+        #[arg(long)]
+        variants: String,
+        /// Positions are MANE Select numbering (>= 1077 are UniProt - 1)
+        #[arg(long)]
+        mane: bool,
+    },
     /// Score precomputed embeddings with a disease head.
     Score {
         #[arg(long)]
@@ -104,6 +124,22 @@ fn main() -> Result<()> {
             }
             fs::write(&out, serde_json::to_string(&res)?)?;
             eprintln!("{} variants in {:.1}s ({mode})", res.len(), t.elapsed().as_secs_f64());
+        }
+        Cmd::Scn5aBundle { bundle, members, out } => {
+            let b = zoo_engine::release::Bundle::load(&bundle)?;
+            let rows: Vec<std::collections::HashMap<String, f64>> = serde_json::from_str(&fs::read_to_string(&members)?)?;
+            let res: Vec<(f64, f64)> = rows.iter().map(|r| b.score(r)).collect::<Result<_>>()?;
+            fs::write(&out, serde_json::to_string(&res)?)?;
+        }
+        Cmd::Scn5a { table, variants, mane } => {
+            let t = zoo_engine::release::Table::load(&table)?;
+            for v in variants.split(',').map(str::trim).filter(|v| !v.is_empty()) {
+                let pv = zoo_engine::release::parse_variant(v, mane)?;
+                match t.get(&pv) {
+                    Some(r) => println!("{}\t{}\tlof_score={:.4}\tfraction_normal_current={:.3}", v, pv.key(), r.lof_score, r.fraction_normal_current),
+                    None => println!("{}\t{}\tnot a SCN5A missense variant in the table (wild-type residue mismatch?)", v, pv.key()),
+                }
+            }
         }
         Cmd::Score { head, features, ids, out } => {
             let head = Head::load(&head)?;
