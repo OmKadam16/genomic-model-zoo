@@ -21,7 +21,7 @@ AlphaMissense ───┴──────────────── basel
 ## Models
 | # | Disease | Genes | Status |
 |---|---|---|---|
-| 001 | Dravet syndrome | SCN1A | v1 run: test AUROC 0.68, below gate; v2 hybrid next (spec 002) |
+| 001 | Dravet syndrome | SCN1A | v2: hybrid 0.988 = AlphaMissense+type 0.988; DNA adds nothing (not released) |
 
 Target list (117 diseases, tiered by data): see the "Disease-Specific Genomic Model Targets" sheet.
 

@@ -1,7 +1,7 @@
 # Spec 002: SCN1A v2 · consequence-aware, hybrid model
 
 **Owner:** Om · **PM:** Claude · **Workers:** Freebuff (DeepSeek V4 Pro)
-**Status:** built by PM (2026-12-05), ready to run · **Depends on:** reports/dravet_scn1a/2026-12-05-v1-run1.md
+**Status:** done (2026-12-05), see reports/dravet_scn1a/2026-12-05-v2-run1.md · **Depends on:** reports/dravet_scn1a/2026-12-05-v1-run1.md
 
 ## Research question
 Does DNA context from a genomic language model add information **on top of** AlphaMissense
