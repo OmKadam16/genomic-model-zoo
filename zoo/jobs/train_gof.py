@@ -66,6 +66,23 @@ def domain_block(df: pd.DataFrame) -> np.ndarray:
     return np.concatenate([g, r, rel], axis=1)
 
 
+def gate_block(df: pd.DataFrame) -> np.ndarray:
+    """Gating-charge features (spec 008). The protein language model scores how disruptive a
+    substitution is but not its DIRECTION; losing a positive charge in an S4 voltage sensor is a
+    classic gain-of-function mechanism that it scored as loss (scn_gof_confirm_v1: AUROC 0.576 on
+    wild-type arginines vs 0.745 elsewhere). These terms give a linear head that interaction
+    explicitly, including per repeat (DIV S4 couples to fast inactivation)."""
+    wt_rk = df["aa1"].isin(["R", "K"]).to_numpy(float)
+    lost = (df["aa1"].isin(["R", "K"]) & ~df["aa2"].isin(["R", "K", "H"])).to_numpy(float)
+    s4 = (df["consequence"] == "s4").to_numpy(float)
+    s45 = (df["consequence"] == "s4s5_linker").to_numpy(float)
+    vsd = (df["consequence"] == "vsd_other").to_numpy(float)
+    wt_de = df["aa1"].isin(["D", "E"]).to_numpy(float)
+    cols = [wt_rk, lost, s4 * wt_rk, s4 * lost, s45 * wt_rk, vsd * wt_de]
+    cols += [s4 * lost * (df["repeat"] == r).to_numpy(float) for r in ("D1", "D2", "D3", "D4")]
+    return np.stack(cols, axis=1)
+
+
 def esm_block(df: pd.DataFrame, seqs: dict[str, str], model_name: str, window: int = 1000,
               context: int = 7) -> np.ndarray:
     import torch
@@ -254,6 +271,8 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
     ds, seqs = scn_gof.load()
     ds["split"] = assign_splits(ds)
     assert_no_leakage(ds)
+    if cfg.get("subgroup") == "wt_arg":  # spec 008: report wild-type arginines separately
+        ds["subgroup"] = np.where(ds["aa1"] == "R", "wt_arg", "other")
     ds.to_csv(out / "dataset.csv", index=False)  # functionally tested only: the only rows ever scored
     groups = (ds["pos"] // BLOCK_SIZE).to_numpy()  # same blocks as the locked split
     info = {"model_id": cfg["model_id"], "n": len(ds), "n_gof": int(ds["label"].sum()),
@@ -274,7 +293,7 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
     n = len(ds)
 
     needs = {f for s in cfg["feature_sets"].values() for f in s.get("features", [])}
-    blocks = {"aa": aa_block(allv), "domain": domain_block(allv)}
+    blocks = {"aa": aa_block(allv), "domain": domain_block(allv), "gate": gate_block(allv)}
     models = cfg.get("protein_models") or ({"esm": cfg["protein_model"]} if "protein_model" in cfg else {})
     for name, model_name in models.items():
         if name in needs:

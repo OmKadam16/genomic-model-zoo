@@ -1,0 +1,47 @@
+# Model #2, v5. Spec: specs/008-scn-v5-quantitative.md
+# Pre-registered BEFORE the run (2026-12-05). Two questions, each with its own primary.
+model_id: scn_gof_v5
+job: v5
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+pca_grid: [8, 16, 32, 64]
+
+# ---- A. Quantitative, cross-lab: train Kroncke 2020 literature, test O'Neill 2026 APC (held out)
+quant_tasks:
+  peak:  {train: ipeak,      test: z_pcd, test_sign: 1,  primary: true}   # PRIMARY QUESTION
+  act:   {train: vhalfact,   test: z_ssa, test_sign: -1}  # sign set by measured-vs-measured check (rho -0.51)
+  inact: {train: vhalfinact, test: z_ssi, test_sign: 1}
+quant_feature_sets:
+  domain_ref: [domain, aa, gate]            # REFERENCE
+  esm650:     [esm650]                      # PRIMARY MODEL
+  esm650_all: [esm650, domain, aa, gate]    # secondary
+quant_reference: domain_ref
+quant_primary: esm650
+
+# Pass = Spearman >= 0.50 on all held-out variants AND significantly above domain_ref.
+# Ceiling: two labs measuring the same variants agree at Spearman 0.79 (peak), 0.51 (act), 0.41 (inact).
+gate_reg:
+  min_n: 100
+  min_spearman: 0.50
+  must_beat: [domain_ref_model]
+  must_beat_significant: true
+
+# ---- B. Gain vs loss with gating-charge features (v4 pipeline + gate block)
+gof:
+  inferred_data: true
+  inferred_calcium: true
+  subgroup: wt_arg
+  feature_sets:
+    domain_plus:     {features: [domain, aa], head: logistic, train_on: plus_inferred}
+    gate_plus:       {features: [domain, aa, gate], head: logistic, train_on: plus_inferred}
+    esm650_plus:     {features: [esm650], head: logistic, train_on: plus_inferred}
+    stack_plus:      {head: stack, members: [esm650_plus, domain_plus]}   # REFERENCE = frozen v4 design
+    stack_gate_plus: {head: stack, members: [esm650_plus, gate_plus]}     # PRIMARY
+  reference_set: stack_plus
+  primary: stack_gate_plus
+gate_cv:
+  min_test_pathogenic: 100
+  min_test_benign: 150
+  min_auroc: 0.80
+  must_beat: [stack_plus_model]
+  must_beat_significant: true

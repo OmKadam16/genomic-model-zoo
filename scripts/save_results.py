@@ -27,7 +27,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = ["metrics_*.json", "metrics.json", "out/run_info.json", "out/head_*.json",
-            "out/predictions_*.csv", "out/predictions.csv", "out/dataset.csv"]
+            "out/predictions_*.csv", "out/predictions.csv", "out/dataset.csv",
+            # multi-task runs (spec 008): one subfolder per task
+            "out/*/run_info.json", "out/*/head_*.json", "out/*/predictions_*.csv", "out/*/dataset.csv"]
 MAX_BYTES = 5_000_000
 
 
@@ -71,8 +73,11 @@ def main() -> None:
         if f.stat().st_size > MAX_BYTES:
             print(f"skip (too big): {f.name}")
             continue
-        shutil.copy2(f, dest / f.name)
-        print(f"saved {dest.relative_to(ROOT) / f.name}")
+        rel = f.relative_to(run)
+        rel = Path(*rel.parts[1:]) if rel.parts[0] == "out" else rel  # out/x -> x, out/task/x -> task/x
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, dest / rel)
+        print(f"saved {dest.relative_to(ROOT) / rel}")
 
     if not git("config", "user.email", check=False):
         git("config", "user.email", "zoo-runner@users.noreply.github.com")
