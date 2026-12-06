@@ -1,0 +1,98 @@
+{
+  "model_id": "dravet_scn1a_v2",
+  "backbone": "InstaDeepAI/nucleotide-transformer-v2-100m-multi-species",
+  "feature_sets": {
+    "dna": {
+      "features": [
+        "dna"
+      ],
+      "n_columns": 1024,
+      "head": "logistic",
+      "pca_k": 8,
+      "C": 1.0,
+      "val_auroc": 0.7605325244354567
+    },
+    "am": {
+      "features": [
+        "am",
+        "consequence"
+      ],
+      "n_columns": 10,
+      "head": "logistic",
+      "pca_k": null,
+      "C": 0.1,
+      "val_auroc": 0.9867880013481631
+    },
+    "hybrid": {
+      "features": [
+        "dna",
+        "am",
+        "consequence"
+      ],
+      "n_columns": 1034,
+      "head": "logistic",
+      "pca_k": 8,
+      "C": 0.3,
+      "val_auroc": 0.9885069093360297
+    },
+    "hybrid_gb": {
+      "features": [
+        "dna",
+        "am",
+        "consequence"
+      ],
+      "n_columns": 1034,
+      "head": "gb",
+      "learning_rate": 0.03,
+      "max_depth": 3,
+      "val_auroc": 0.9835187057633974
+    }
+  },
+  "dropped_ref_mismatch": 0,
+  "split_counts": {
+    "test": {
+      "count": 361,
+      "sum": 213
+    },
+    "train": {
+      "count": 1629,
+      "sum": 1017
+    },
+    "val": {
+      "count": 359,
+      "sum": 230
+    }
+  },
+  "consequence_counts": {
+    "intronic": {
+      "count": 264,
+      "sum": 7
+    },
+    "missense": {
+      "count": 1031,
+      "sum": 973
+    },
+    "nonsense": {
+      "count": 282,
+      "sum": 282
+    },
+    "splice": {
+      "count": 205,
+      "sum": 161
+    },
+    "start_lost": {
+      "count": 34,
+      "sum": 31
+    },
+    "synonymous": {
+      "count": 521,
+      "sum": 6
+    },
+    "utr": {
+      "count": 12,
+      "sum": 0
+    }
+  },
+  "embed_seconds": 41.5,
+  "total_seconds": 223.3
+}

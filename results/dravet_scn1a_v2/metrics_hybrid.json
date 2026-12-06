@@ -1,0 +1,139 @@
+{
+  "split_counts": {
+    "test": {
+      "n": 361,
+      "n_pathogenic": 213
+    },
+    "train": {
+      "n": 1629,
+      "n_pathogenic": 1017
+    },
+    "val": {
+      "n": 359,
+      "n_pathogenic": 230
+    }
+  },
+  "model": {
+    "n": 361,
+    "n_pathogenic": 213,
+    "n_benign": 148,
+    "auroc": 0.9878188047202132,
+    "auprc": 0.9913542791143263,
+    "auroc_95ci": [
+      0.9792445152380653,
+      0.9945198469855353
+    ],
+    "threshold": 0.39264332021758963,
+    "mcc": 0.8794994927157199
+  },
+  "baselines": {
+    "AlphaMissense": {
+      "coverage_of_test": 0.4488,
+      "baseline": {
+        "n": 162,
+        "n_pathogenic": 146,
+        "n_benign": 16,
+        "auroc": 0.959332191780822,
+        "auprc": 0.9954766286506753,
+        "auroc_95ci": [
+          0.9203208252111762,
+          0.9871625212365879
+        ]
+      },
+      "model_same_variants": {
+        "n": 162,
+        "n_pathogenic": 146,
+        "n_benign": 16,
+        "auroc": 0.9653253424657534,
+        "auprc": 0.9961503384121825,
+        "auroc_95ci": [
+          0.9295332162519664,
+          0.9903050054263319
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.0034761196145123487,
+        0.017992928716387545
+      ]
+    },
+    "am_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 361,
+        "n_pathogenic": 213,
+        "n_benign": 148,
+        "auroc": 0.9879456921710443,
+        "auprc": 0.9893673059585113,
+        "auroc_95ci": [
+          0.9796174701888857,
+          0.9945585100079534
+        ]
+      },
+      "model_same_variants": {
+        "n": 361,
+        "n_pathogenic": 213,
+        "n_benign": 148,
+        "auroc": 0.9878188047202132,
+        "auprc": 0.9913542791143263,
+        "auroc_95ci": [
+          0.9792445152380653,
+          0.9945198469855353
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.0021656923639021856,
+        0.001741412203506334
+      ]
+    }
+  },
+  "by_consequence": {
+    "intronic": {
+      "n": 37,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "missense": {
+      "n": 159,
+      "n_pathogenic": 143,
+      "n_benign": 16,
+      "auroc": 0.9654720279720279,
+      "auprc": 0.9961055037695123,
+      "auroc_95ci": [
+        0.9338029292877755,
+        0.9903628117913832
+      ]
+    },
+    "nonsense": {
+      "n": 40,
+      "n_pathogenic": 40,
+      "note": "too few to score"
+    },
+    "splice": {
+      "n": 33,
+      "n_pathogenic": 25,
+      "n_benign": 8,
+      "auroc": 0.48000000000000004,
+      "auprc": 0.77666866554339,
+      "auroc_95ci": [
+        0.265375,
+        0.7024038461538462
+      ]
+    },
+    "start_lost": {
+      "n": 5,
+      "n_pathogenic": 5,
+      "note": "too few to score"
+    },
+    "synonymous": {
+      "n": 87,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "does not beat am_model on the same test variants"
+    ]
+  }
+}
