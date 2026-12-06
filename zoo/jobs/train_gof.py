@@ -153,85 +153,126 @@ def grouped_cv_scores(head, X, y, groups, esm_idx, cfg_) -> np.ndarray:
     return oof
 
 
-def select(head, X, y, groups, esm_idx, pca_grid):
+def _with_extra(X_tr, y_tr, extra, held_out_groups):
+    """Add inferred-label rows to a training set, except rows in the held-out alignment blocks."""
+    if extra is None:
+        return X_tr, y_tr
+    Xe, ye, ge = extra
+    keep = ~np.isin(ge, list(held_out_groups))
+    return np.concatenate([X_tr, Xe[keep]]), np.concatenate([y_tr, ye[keep]])
+
+
+def select(head, X, y, groups, esm_idx, pca_grid, extra=None):
     """Pick the setting with the best grouped-CV AUROC. Returns (setting, cv_auroc, oof_scores).
+    Only rows of X are scored; `extra` rows (inferred labels) only ever join the training side.
     The scaling + PCA of each fold is computed once per PCA size and reused for every setting."""
     folds = list(GroupKFold(N_FOLDS).split(X, y, groups))
     ks = pca_grid if esm_idx else [None]
-    prepared = {(f, k): _prep(X[tr], X[te], esm_idx, k or 0) for f, (tr, te) in enumerate(folds) for k in ks}
+    prepared = {}
+    for f, (tr, te) in enumerate(folds):
+        X_tr, y_tr = _with_extra(X[tr], y[tr], extra, set(groups[te]))
+        for k in ks:
+            prepared[(f, k)] = (*_prep(X_tr, X[te], esm_idx, k or 0), y_tr)
     best = None
     for c in _configs(head, esm_idx, pca_grid):
         oof = np.zeros(len(y))
         for f, (tr, te) in enumerate(folds):
-            A, B = prepared[(f, c[0])]
-            oof[te] = _clf_scores(head, c, A, y[tr], B)
+            A, B, y_tr = prepared[(f, c[0])]
+            oof[te] = _clf_scores(head, c, A, y_tr, B)
         auc = roc_auc_score(y, oof)
         if best is None or auc > best[1]:
             best = (c, auc, oof)
     return best
 
 
-def nested_cv(head, X, y, groups, esm_idx, pca_grid) -> np.ndarray:
-    """Every variant scored once by a model tuned and trained without it."""
+def nested_cv(head, X, y, groups, esm_idx, pca_grid, extra=None) -> np.ndarray:
+    """Every row of X scored once by a model tuned and trained without it (or its alignment block)."""
     oof = np.zeros(len(y))
     for tr, te in GroupKFold(N_FOLDS).split(X, y, groups):
-        c, _, _ = select(head, X[tr], y[tr], groups[tr], esm_idx, pca_grid)
-        oof[te] = _fit_predict(head, c, X[tr], y[tr], X[te], esm_idx)
+        held = set(groups[te])
+        sub_extra = None
+        if extra is not None:
+            keep = ~np.isin(extra[2], list(held))
+            sub_extra = (extra[0][keep], extra[1][keep], extra[2][keep])
+        c, _, _ = select(head, X[tr], y[tr], groups[tr], esm_idx, pca_grid, sub_extra)
+        X_tr, y_tr = _with_extra(X[tr], y[tr], sub_extra, held)
+        oof[te] = _fit_predict(head, c, X_tr, y_tr, X[te], esm_idx)
     return oof
 
 
 # ---------------------------------------------------------------- job
-def run(cfg: dict, out: Path) -> None:
+def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
     t0 = time.time()
     out.mkdir(parents=True, exist_ok=True)
     ds, seqs = scn_gof.load()
     ds["split"] = assign_splits(ds)
     assert_no_leakage(ds)
-    ds.to_csv(out / "dataset.csv", index=False)
+    ds.to_csv(out / "dataset.csv", index=False)  # functionally tested only: the only rows ever scored
     groups = (ds["pos"] // BLOCK_SIZE).to_numpy()  # same blocks as the locked split
     info = {"model_id": cfg["model_id"], "n": len(ds), "n_gof": int(ds["label"].sum()),
             "split_counts": ds.groupby("split")["label"].agg(["count", "sum"]).to_dict(orient="index"),
             "feature_sets": {}, "embed_seconds": {}}
 
+    inf = None
+    if cfg.get("inferred_data"):
+        inf = scn_gof.load_inferred(scn_gof.download_heyne(cache), set(zip(ds["gene_symbol"], ds["aa_pos"], ds["aa2"])))
+        inf.to_csv(out / "inferred_training_variants.csv", index=False)
+        info["n_inferred"], info["n_inferred_gof"] = len(inf), int(inf["label"].sum())
+    allv = pd.concat([ds, inf], ignore_index=True) if inf is not None else ds
+    n = len(ds)
+
     needs = {f for s in cfg["feature_sets"].values() for f in s["features"]}
-    blocks = {"aa": aa_block(ds), "domain": domain_block(ds)}
+    blocks = {"aa": aa_block(allv), "domain": domain_block(allv)}
     models = cfg.get("protein_models") or ({"esm": cfg["protein_model"]} if "protein_model" in cfg else {})
     for name, model_name in models.items():
         if name in needs:
             t1 = time.time()
-            blocks[name] = esm_block(ds, seqs, model_name)
+            blocks[name] = esm_block(allv, seqs, model_name)
             info["embed_seconds"][name] = round(time.time() - t1, 1)
 
     y, split = ds["label"].to_numpy(), ds["split"].to_numpy()
     trval = split != "test"
+    test_groups = set(groups[~trval])
     pca_grid = cfg.get("pca_grid", [8, 16, 32])
     for name, spec in cfg["feature_sets"].items():
         t1 = time.time()
         head = spec.get("head", "logistic")
-        X, esm_idx = build(blocks, spec["features"])
+        X_all, esm_idx = build(blocks, spec["features"])
+        X = X_all[:n]
+        extra = None
+        if spec.get("train_on", "functional") == "plus_inferred":
+            if inf is None:
+                raise ValueError(f"{name}: train_on plus_inferred needs inferred_data: true")
+            extra = (X_all[n:], inf["label"].to_numpy(), (inf["pos"] // BLOCK_SIZE).to_numpy())
 
-        # Fixed split: tune by grouped CV on train+val, refit on train+val, score test.
-        best, cv_auc, oof_trval = select(head, X[trval], y[trval], groups[trval], esm_idx, pca_grid)
+        # Fixed split: tune by grouped CV on train+val, refit on train+val (+ inferred outside test blocks).
+        sub = None
+        if extra is not None:
+            keep = ~np.isin(extra[2], list(test_groups))
+            sub = (extra[0][keep], extra[1][keep], extra[2][keep])
+        best, cv_auc, oof_trval = select(head, X[trval], y[trval], groups[trval], esm_idx, pca_grid, sub)
+        X_fit, y_fit = _with_extra(X[trval], y[trval], sub, test_groups)
         scores = np.zeros(len(y))
         scores[trval] = oof_trval
-        scores[~trval] = _fit_predict(head, best, X[trval], y[trval], X[~trval], esm_idx)
+        scores[~trval] = _fit_predict(head, best, X_fit, y_fit, X[~trval], esm_idx)
         pd.DataFrame({"variant_id": ds["variant_id"], "split": split, "score": scores}).to_csv(
             out / f"predictions_{name}.csv", index=False)
 
         if head == "logistic":  # portable linear head for the Rust engine
-            pipe = _logistic(esm_idx, X.shape[1], best[0], best[1]).fit(X[trval], y[trval])
+            pipe = _logistic(esm_idx, X.shape[1], best[0], best[1]).fit(X_fit, y_fit)
             w, b = fold_linear(pipe, X.shape[1])
             (out / f"head_{name}.json").write_text(json.dumps({
                 "model_id": f"{cfg['model_id']}:{name}", "kind": "standardized_logistic",
                 "features": spec["features"], "mean": [0.0] * len(w), "scale": [1.0] * len(w),
                 "coef": w.tolist(), "intercept": b}))
 
-        # Nested CV over all variants.
-        oof_all = nested_cv(head, X, y, groups, esm_idx, pca_grid)
+        # Nested CV over all functionally tested variants.
+        oof_all = nested_cv(head, X, y, groups, esm_idx, pca_grid, extra)
         pd.DataFrame({"variant_id": ds["variant_id"], "score": oof_all}).to_csv(
             out / f"predictions_oof_{name}.csv", index=False)
 
-        info["feature_sets"][name] = {"features": spec["features"], "head": head, "n_columns": X.shape[1],
+        info["feature_sets"][name] = {"features": spec["features"], "head": head,
+                                      "train_on": spec.get("train_on", "functional"), "n_columns": X.shape[1],
                                       "setting": list(best), "trainval_cv_auroc": round(float(cv_auc), 4),
                                       "seconds": round(time.time() - t1, 1)}
         print(f"[{name}] {info['feature_sets'][name]}")
@@ -245,8 +286,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--cache", type=Path, default=Path("cache"))
     args = ap.parse_args()
-    run(yaml.safe_load(args.config.read_text()), args.out)
+    run(yaml.safe_load(args.config.read_text()), args.out, args.cache)
 
 
 if __name__ == "__main__":

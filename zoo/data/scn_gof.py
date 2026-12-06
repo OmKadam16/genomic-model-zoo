@@ -81,6 +81,47 @@ def alignment_maps() -> tuple[dict[str, dict[int, int]], dict[int, str]]:
     return maps, domains
 
 
+HEYNE_COMMIT = "34c129fada4aa22be90daada5f04034901f1c81d"
+HEYNE_URL = ("https://raw.githubusercontent.com/heyhen/funNCion/" + HEYNE_COMMIT +
+             "/SupplementaryTable_S1_pathvariantsusedintraining_revision2.txt")
+
+
+def download_heyne(cache: Path) -> Path:
+    """Heyne et al. 2020 (Sci Transl Med) variant table, from the authors' GitHub (GPL-2).
+    Downloaded at run time, not stored in this repo."""
+    import urllib.request
+    cache.mkdir(parents=True, exist_ok=True)
+    dest = cache / "heyne2020_S1.txt"
+    if not dest.exists():
+        urllib.request.urlretrieve(HEYNE_URL, dest)
+    return dest
+
+
+def load_inferred(path: Path, exclude: set[tuple[str, int, str]]) -> pd.DataFrame:
+    """GOF/LOF inferred from patient phenotypes (Heyne et al. 2020), SCN genes only.
+    Training data only: never scored. Variants already in the functional set are dropped
+    (their lab label wins; 127 of 131 overlapping labels agree)."""
+    d = pd.read_csv(path, sep="\t", encoding="latin-1")
+    d = d[(d["used_in_functional_prediction"] == 1) & d["gene"].isin(GENES)
+          & d["prd_mech_revised"].isin(["gof", "lof"])]
+    seqs = sequences()
+    maps, domains = alignment_maps()
+    rows = []
+    for r in d.itertuples():
+        s = seqs[r.gene]
+        if (r.gene, r.pos, r.altAA) in exclude or r.pos > len(s) or s[r.pos - 1] != r.refAA or r.pos not in maps[r.gene]:
+            continue
+        idx = maps[r.gene][r.pos]
+        dom = domains.get(idx)
+        rows.append({
+            "variant_id": f"{r.gene}:p.{r.refAA}{r.pos}{r.altAA}", "gene_symbol": r.gene,
+            "aa_pos": int(r.pos), "aa1": r.refAA, "aa2": r.altAA, "label": int(r.prd_mech_revised == "gof"),
+            "aln_index": idx, "domain": dom, "consequence": domain_group(dom), "repeat": repeat_of(dom),
+            "phenotype": r.disease, "gene": "SCN_family", "chrom": "aln", "pos": idx * ALN_SCALE,
+        })
+    return pd.DataFrame(rows).drop_duplicates("variant_id").reset_index(drop=True)
+
+
 def load() -> tuple[pd.DataFrame, dict[str, str]]:
     raw = pd.read_csv(SCION / "gof_lof_variants.csv")
     seqs = sequences()

@@ -62,3 +62,39 @@ def test_nested_cv_never_scores_a_row_it_trained_on():
     finally:
         train_gof._fit_predict = orig
     assert all(not (tr & te) for tr, te in seen)
+
+
+def test_inferred_rows_never_train_on_held_out_blocks():
+    rng = np.random.default_rng(1)
+    X, y = rng.normal(size=(100, 4)), rng.integers(0, 2, 100)
+    groups = np.repeat(np.arange(20), 5)
+    ge = np.repeat(np.arange(20), 3)
+    Xe = np.full((60, 4), 1000.0) + ge[:, None]  # extra rows carry their group in every column
+    ye = rng.integers(0, 2, 60)
+    seen = []
+    orig = train_gof._prep
+
+    def spy(X_tr, X_te, esm_idx, k):
+        seen.append(set(X_tr[X_tr[:, 0] >= 1000, 0].astype(int) - 1000))
+        return orig(X_tr, X_te, esm_idx, k)
+
+    train_gof._prep = spy
+    try:
+        for tr, te in train_gof.GroupKFold(train_gof.N_FOLDS).split(X, y, groups):
+            seen.clear()
+            held = set(groups[te])
+            train_gof.select("logistic", X[tr], y[tr], groups[tr], [], [None],
+                             (Xe[~np.isin(ge, list(held))], ye[~np.isin(ge, list(held))], ge[~np.isin(ge, list(held))]))
+            assert all(not (s & held) for s in seen)
+    finally:
+        train_gof._prep = orig
+    oof = train_gof.nested_cv("logistic", X, y, groups, [], [None], (Xe, ye, ge))
+    assert oof.shape == (100,)
+
+
+def test_load_inferred_from_local_file(tmp_path):
+    t = tmp_path / "s1.txt"
+    t.write_text("gene\tpos\trefAA\taltAA\tprd_mech_revised\tused_in_functional_prediction\tdisease\n"
+                 "SCN2A\t1\tM\tV\tgof\t1\tDEE\nSCN2A\t1\tM\tT\tunknown\t1\tDEE\nCACNA1A\t5\tA\tV\tlof\t1\tEA\n")
+    df = scn_gof.load_inferred(t, set())
+    assert list(df["variant_id"]) == ["SCN2A:p.M1V"] and df["label"].tolist() == [1]

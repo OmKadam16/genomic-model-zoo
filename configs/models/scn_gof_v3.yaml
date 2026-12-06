@@ -1,0 +1,34 @@
+# Model #2, v3. Spec: specs/005-scn-gof-v3-more-data.md
+# Label: 1 = gain of function, 0 = loss of function. Only functionally tested variants are scored;
+# phenotype-inferred variants (Heyne et al. 2020) are extra TRAINING data only.
+# Pre-registered BEFORE the run (2026-12-05): primary = hybrid650_plus; primary metric = nested CV.
+model_id: scn_gof_v3
+job: gof
+inferred_data: true
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+pca_grid: [8, 16, 32]
+
+feature_sets:
+  domain:          {features: [domain, aa], head: logistic}                                  # v2 reference
+  domain_plus:     {features: [domain, aa], head: logistic, train_on: plus_inferred}         # REFERENCE
+  esm650:          {features: [esm650], head: logistic}
+  esm650_plus:     {features: [esm650], head: logistic, train_on: plus_inferred}
+  hybrid650_plus:  {features: [esm650, domain, aa], head: logistic, train_on: plus_inferred}  # PRIMARY
+
+reference_set: domain_plus
+primary: hybrid650_plus
+
+gate_cv:
+  min_test_pathogenic: 100
+  min_test_benign: 150
+  min_auroc: 0.80
+  must_beat: [domain_plus_model]
+  must_beat_significant: true
+
+gate:
+  min_test_pathogenic: 15
+  min_test_benign: 15
+  min_auroc: 0.80
+  must_beat: [domain_plus_model]
+  must_beat_significant: true
