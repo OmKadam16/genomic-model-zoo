@@ -34,3 +34,13 @@ def test_head_width_mismatch_raises():
             "intercept": 0.0}
     with pytest.raises(ValueError):
         confirm_gof.apply_head(head, {"aa": np.zeros((2, 5))})
+
+
+def test_kroncke_scn5a_loads_quantitative_variants():
+    from pathlib import Path
+    from zoo.data import scn5a_kroncke
+    d = scn5a_kroncke.load(Path("cache"))
+    assert len(d) > 400
+    assert d["ipeak"].notna().sum() > 300
+    assert d["variant_id"].is_unique
+    assert set(d["gene"]) == {"SCN5A"}
