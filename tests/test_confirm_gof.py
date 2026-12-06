@@ -44,3 +44,15 @@ def test_kroncke_scn5a_loads_quantitative_variants():
     assert d["ipeak"].notna().sum() > 300
     assert d["variant_id"].is_unique
     assert set(d["gene"]) == {"SCN5A"}
+
+
+def test_scn5a_quant_all_residues_match_canonical():
+    from pathlib import Path
+    from zoo.data import scn5a_quant
+    d = scn5a_quant.load(Path("cache"))
+    seq = scn_gof.sequences()["SCN5A"]
+    for src in ("oneill2026_apc", "ma2024_apc", "glazer2020_dms"):
+        s = d[d["source"] == src]
+        ok = sum(seq[p - 1] == a for p, a in zip(s["aa_pos"], s["aa1"]))
+        assert ok == len(s), f"{src}: {len(s) - ok} residues off the canonical sequence"
+    assert d["variant_id"].nunique() > 750
