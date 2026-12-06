@@ -1,0 +1,51 @@
+{
+  "mode": "out_of_fold",
+  "model": {
+    "n": 88,
+    "n_pathogenic": 33,
+    "n_benign": 55,
+    "auroc": 0.8617079889807163,
+    "auprc": 0.8071008890441878,
+    "auroc_95ci": [
+      0.778443893347698,
+      0.9337978778467909
+    ]
+  },
+  "baselines": {
+    "esm650_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 88,
+        "n_pathogenic": 33,
+        "n_benign": 55,
+        "auroc": 0.7696969696969698,
+        "auprc": 0.6977947034053505,
+        "auroc_95ci": [
+          0.6636824017591149,
+          0.8638421601063915
+        ]
+      },
+      "model_same_variants": {
+        "n": 88,
+        "n_pathogenic": 33,
+        "n_benign": 55,
+        "auroc": 0.8617079889807163,
+        "auprc": 0.8071008890441878,
+        "auroc_95ci": [
+          0.778443893347698,
+          0.9337978778467909
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        0.013767889778919113,
+        0.17579273015314212
+      ]
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.862 below 0.9"
+    ]
+  }
+}

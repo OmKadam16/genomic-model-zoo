@@ -1,0 +1,138 @@
+{
+  "model_id": "scn_gof_v7",
+  "embed_seconds": {
+    "esm650": 169.8,
+    "esm1v": 260.7,
+    "esm3b": 481.8
+  },
+  "heads": {
+    "esm650": {
+      "setting": [
+        32,
+        0.1
+      ],
+      "train_cv_spearman": 0.4768
+    },
+    "esm3b": {
+      "setting": [
+        64,
+        0.1
+      ],
+      "train_cv_spearman": 0.4589
+    },
+    "cons": {
+      "alpha": 100.0,
+      "train_cv_spearman": 0.1078
+    },
+    "struct": {
+      "alpha": 100.0,
+      "train_cv_spearman": 0.361
+    },
+    "gnomad": {
+      "alpha": 100.0,
+      "train_cv_spearman": 0.2672
+    },
+    "tab_gbm": {
+      "train_cv_spearman": 0.4636
+    },
+    "nbr": {
+      "train_cv_spearman": 0.1722
+    }
+  },
+  "gnomad": {
+    "variants": 2274,
+    "dropped_wt_mismatch": 6
+  },
+  "n_train": 385,
+  "n_holdout": 88,
+  "stack": {
+    "stack_v6": {
+      "alpha": 0.1,
+      "weights": {
+        "esm650": 0.7425,
+        "am": 0.4327,
+        "esm1v": -0.2413
+      },
+      "train_cv_spearman": 0.5099
+    },
+    "plus_esm3b": {
+      "alpha": 1.0,
+      "weights": {
+        "esm650": 0.4804,
+        "am": 0.3872,
+        "esm1v": -0.2024,
+        "esm3b": 0.2627
+      },
+      "train_cv_spearman": 0.5085
+    },
+    "plus_conservation": {
+      "alpha": 0.01,
+      "weights": {
+        "esm650": 0.7499,
+        "am": 0.4885,
+        "esm1v": -0.1999,
+        "cons": -0.6562
+      },
+      "train_cv_spearman": 0.5195
+    },
+    "plus_structure": {
+      "alpha": 0.1,
+      "weights": {
+        "esm650": 0.7582,
+        "am": 0.4416,
+        "esm1v": -0.2357,
+        "struct": -0.0688
+      },
+      "train_cv_spearman": 0.5077
+    },
+    "plus_gnomad": {
+      "alpha": 0.1,
+      "weights": {
+        "esm650": 0.748,
+        "am": 0.4391,
+        "esm1v": -0.2397,
+        "gnomad": -0.0497
+      },
+      "train_cv_spearman": 0.501
+    },
+    "plus_neighbours": {
+      "alpha": 1.0,
+      "weights": {
+        "esm650": 0.6323,
+        "am": 0.4057,
+        "esm1v": -0.194,
+        "nbr": 0.1029
+      },
+      "train_cv_spearman": 0.5007
+    },
+    "plus_tab_gbm": {
+      "alpha": 0.01,
+      "weights": {
+        "esm650": 0.5923,
+        "am": 0.3618,
+        "esm1v": -0.2406,
+        "tab_gbm": 0.2804
+      },
+      "train_cv_spearman": 0.516
+    },
+    "stack_everything": {
+      "alpha": 0.1,
+      "weights": {
+        "esm650": 0.5137,
+        "am": 0.4168,
+        "esm1v": -0.193,
+        "esm3b": 0.1427,
+        "cons": -0.4769,
+        "struct": -0.12,
+        "gnomad": -0.1779,
+        "nbr": -0.1017,
+        "tab_gbm": 0.3314
+      },
+      "train_cv_spearman": 0.5174
+    }
+  },
+  "calibration": {
+    "n": 272
+  },
+  "total_seconds": 984.7
+}
