@@ -1,0 +1,52 @@
+{
+  "mode": "out_of_fold",
+  "model": {
+    "n": 348,
+    "n_pathogenic": 138,
+    "n_benign": 210,
+    "auroc": 0.711352657004831,
+    "auprc": 0.6516801264476646,
+    "auroc_95ci": [
+      0.6514936041916126,
+      0.76803233758195
+    ]
+  },
+  "baselines": {
+    "domain_plus_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 348,
+        "n_pathogenic": 138,
+        "n_benign": 210,
+        "auroc": 0.6735679779158039,
+        "auprc": 0.536863931380307,
+        "auroc_95ci": [
+          0.6189038810056838,
+          0.7295837326845301
+        ]
+      },
+      "model_same_variants": {
+        "n": 348,
+        "n_pathogenic": 138,
+        "n_benign": 210,
+        "auroc": 0.711352657004831,
+        "auprc": 0.6516801264476646,
+        "auroc_95ci": [
+          0.6514936041916126,
+          0.76803233758195
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.02529670877394682,
+        0.09447288913323172
+      ]
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.711 below 0.8",
+      "beats domain_plus_model only within noise (95% CI of the difference includes 0)"
+    ]
+  }
+}

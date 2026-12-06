@@ -1,0 +1,21 @@
+{
+  "mode": "out_of_fold",
+  "model": {
+    "n": 348,
+    "n_pathogenic": 138,
+    "n_benign": 210,
+    "auroc": 0.6735679779158039,
+    "auprc": 0.536863931380307,
+    "auroc_95ci": [
+      0.6189038810056838,
+      0.7295837326845301
+    ]
+  },
+  "baselines": {},
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.674 below 0.8"
+    ]
+  }
+}

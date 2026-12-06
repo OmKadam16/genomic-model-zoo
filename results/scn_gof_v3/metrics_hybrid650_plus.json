@@ -1,0 +1,118 @@
+{
+  "split_counts": {
+    "test": {
+      "n": 75,
+      "n_pathogenic": 45
+    },
+    "train": {
+      "n": 229,
+      "n_pathogenic": 84
+    },
+    "val": {
+      "n": 44,
+      "n_pathogenic": 9
+    }
+  },
+  "model": {
+    "n": 75,
+    "n_pathogenic": 45,
+    "n_benign": 30,
+    "auroc": 0.8103703703703704,
+    "auprc": 0.7977392126144701,
+    "auroc_95ci": [
+      0.6873959758879115,
+      0.9208393357019811
+    ],
+    "threshold": 0.5742957520858625,
+    "mcc": 0.34641016151377546
+  },
+  "baselines": {
+    "domain_plus_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 75,
+        "n_pathogenic": 45,
+        "n_benign": 30,
+        "auroc": 0.782962962962963,
+        "auprc": 0.7913919390388352,
+        "auroc_95ci": [
+          0.6606886657101865,
+          0.8950577975001022
+        ]
+      },
+      "model_same_variants": {
+        "n": 75,
+        "n_pathogenic": 45,
+        "n_benign": 30,
+        "auroc": 0.8103703703703704,
+        "auprc": 0.7977392126144701,
+        "auroc_95ci": [
+          0.6873959758879115,
+          0.9208393357019811
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.034076923076923143,
+        0.09733564246813091
+      ]
+    }
+  },
+  "by_consequence": {
+    "c_term": {
+      "n": 6,
+      "n_pathogenic": 6,
+      "note": "too few to score"
+    },
+    "inactivation_gate": {
+      "n": 11,
+      "n_pathogenic": 11,
+      "note": "too few to score"
+    },
+    "intracellular_linker": {
+      "n": 9,
+      "n_pathogenic": 7,
+      "note": "too few to score"
+    },
+    "pore_loop": {
+      "n": 6,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "s4": {
+      "n": 8,
+      "n_pathogenic": 3,
+      "note": "too few to score"
+    },
+    "s4s5_linker": {
+      "n": 9,
+      "n_pathogenic": 8,
+      "note": "too few to score"
+    },
+    "s5": {
+      "n": 8,
+      "n_pathogenic": 6,
+      "note": "too few to score"
+    },
+    "s5s6_linker": {
+      "n": 6,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "s6": {
+      "n": 3,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "vsd_other": {
+      "n": 9,
+      "n_pathogenic": 4,
+      "note": "too few to score"
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "beats domain_plus_model only within noise (95% CI of the difference includes 0)"
+    ]
+  }
+}
