@@ -1,0 +1,45 @@
+{
+  "mode": "out_of_fold",
+  "model": {
+    "n": 88,
+    "n_pathogenic": 33,
+    "n_benign": 55,
+    "auroc": 0.8462809917355372,
+    "auprc": 0.7961831133068888,
+    "auroc_95ci": [
+      0.7591885023597497,
+      0.9221054041198326
+    ]
+  },
+  "baselines": {
+    "alphamissense_model": {
+      "coverage_of_test": 1.0,
+      "baseline": {
+        "n": 88,
+        "n_pathogenic": 33,
+        "n_benign": 55,
+        "auroc": 0.8438016528925619,
+        "auprc": 0.7767402413902339,
+        "auroc_95ci": [
+          0.7506501998073863,
+          0.9187664252021563
+        ]
+      },
+      "model_same_variants": {
+        "n": 88,
+        "n_pathogenic": 33,
+        "n_benign": 55,
+        "auroc": 0.8462809917355372,
+        "auprc": 0.7961831133068888,
+        "auroc_95ci": [
+          0.7591885023597497,
+          0.9221054041198326
+        ]
+      },
+      "auroc_model_minus_baseline_95ci": [
+        -0.0596903173161711,
+        0.06517342137219186
+      ]
+    }
+  }
+}

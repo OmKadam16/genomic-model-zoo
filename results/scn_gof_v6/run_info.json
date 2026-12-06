@@ -1,0 +1,39 @@
+{
+  "model_id": "scn_gof_v6",
+  "embed_seconds": {
+    "esm650": 168.6,
+    "esm1v": 274.4
+  },
+  "n_train": 385,
+  "n_holdout": 88,
+  "esm650": {
+    "setting": [
+      32,
+      0.1
+    ],
+    "train_cv_spearman": 0.4768
+  },
+  "stack": {
+    "stack_am_esm650": {
+      "alpha": 0.1,
+      "weights": {
+        "esm650": 0.766,
+        "am": 0.2267
+      },
+      "train_cv_spearman": 0.4994
+    },
+    "stack_all": {
+      "alpha": 0.1,
+      "weights": {
+        "esm650": 0.7425,
+        "am": 0.4327,
+        "esm1v": -0.2413
+      },
+      "train_cv_spearman": 0.5099
+    }
+  },
+  "calibration": {
+    "n": 272
+  },
+  "total_seconds": 465.7
+}
