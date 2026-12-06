@@ -1,0 +1,35 @@
+# Model #2, v2. Spec: specs/004-scn-gof-v2.md
+# Label: 1 = gain of function, 0 = loss of function. The evaluator's "pathogenic" counts = GOF.
+# Pre-registered BEFORE the run (2026-12-05): primary = esm3b_hybrid; primary metric = nested CV.
+model_id: scn_gof_v2
+job: gof
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+  esm3b: facebook/esm2_t36_3B_UR50D
+pca_grid: [8, 16, 32]
+
+feature_sets:
+  domain:        {features: [domain, aa], head: logistic}            # reference
+  esm650:        {features: [esm650], head: logistic}
+  esm3b:         {features: [esm3b], head: logistic}
+  esm3b_hybrid:  {features: [esm3b, domain, aa], head: logistic}     # PRIMARY, Rust-exportable
+  esm3b_gb:      {features: [esm3b, domain, aa], head: gb}
+
+reference_set: domain
+primary: esm3b_hybrid
+
+# Primary decision: cross-validated over all 348 variants (each scored once, never seen in training).
+gate_cv:
+  min_test_pathogenic: 100   # GOF variants scored
+  min_test_benign: 150       # LOF variants scored
+  min_auroc: 0.80
+  must_beat: [domain_model]
+  must_beat_significant: true
+
+# Secondary: the fixed 75-variant test split (already seen once in v1, so weaker evidence).
+gate:
+  min_test_pathogenic: 15
+  min_test_benign: 15
+  min_auroc: 0.80
+  must_beat: [domain_model]
+  must_beat_significant: true

@@ -3,12 +3,19 @@
 Steps:
   1. Load functionally tested SCN variants (GOF = 1, LOF = 0) on the paralog alignment.
   2. Features:
-     - "esm": protein language model (ESM-2) embedding of the mutated residue, wild type vs mutant
+     - "esm650" / "esm3b": ESM-2 protein language model (650M / 3B). For the mutated residue:
+       mutant minus wild type, mutant, and the mean mutant-minus-wild-type change over the
+       residues within +/-7 of the site (local context).
      - "domain": channel region (pore, S4, inactivation gate, ...), repeat, alignment position
      - "aa": amino-acid change (hydrophobicity, volume, charge; one-hot of both residues)
-  3. One head per feature set, trained on train, tuned on val (split by alignment position).
+  3. For each feature set:
+     - Fixed split: hyperparameters chosen by grouped cross-validation on train+val
+       (groups = alignment blocks), refit on train+val, score test. Train+val rows get
+       out-of-fold scores.
+     - Nested CV over ALL variants (grouped 5-fold outer, grouped CV tuning inside):
+       every variant scored once by a model that never saw it -> predictions_oof_<set>.csv.
 
-  python -m zoo.jobs.train_gof --config configs/models/scn_gof_v1.yaml --out runs/scn_gof_v1/out
+  python -m zoo.jobs.train_gof --config configs/models/scn_gof_v2.yaml --out runs/scn_gof_v2/out
 """
 
 from __future__ import annotations
@@ -21,10 +28,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yaml
+from sklearn.decomposition import PCA
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import GroupKFold
+from sklearn.preprocessing import StandardScaler
 
-from zoo.core.splits import assert_no_leakage, assign_splits
+from zoo.core.splits import BLOCK_SIZE, assert_no_leakage, assign_splits
 from zoo.data import scn_gof
-from zoo.jobs.train_head import fold_linear, train_gb, train_logistic
+from zoo.jobs.train_head import _logistic, fold_linear
 
 AA = "ACDEFGHIKLMNPQRSTVWY"
 # Kyte-Doolittle hydrophobicity, residue volume (A^3), charge at pH 7
@@ -32,8 +45,11 @@ KD = dict(zip(AA, [1.8, 2.5, -3.5, -3.5, 2.8, -0.4, -3.2, 4.5, -3.9, 3.8, 1.9, -
 VOL = dict(zip(AA, [88.6, 108.5, 111.1, 138.4, 189.9, 60.1, 153.2, 166.7, 168.6, 166.7, 162.9, 114.1, 112.7, 143.8, 173.4, 89.0, 116.1, 140.0, 227.8, 193.6]))
 CHG = {a: (1.0 if a in "KR" else -1.0 if a in "DE" else 0.5 if a == "H" else 0.0) for a in AA}
 REPEATS = ["D1", "D2", "D3", "D4", "none"]
+C_GRID = [1e-4, 1e-3, 1e-2, 3e-2, 0.1, 0.3, 1.0]
+N_FOLDS = 5
 
 
+# ---------------------------------------------------------------- features
 def aa_block(df: pd.DataFrame) -> np.ndarray:
     feats = []
     for a1, a2 in zip(df["aa1"], df["aa2"]):
@@ -50,46 +66,121 @@ def domain_block(df: pd.DataFrame) -> np.ndarray:
     return np.concatenate([g, r, rel], axis=1)
 
 
-def esm_block(df: pd.DataFrame, seqs: dict[str, str], model_name: str, window: int = 1000) -> np.ndarray:
+def esm_block(df: pd.DataFrame, seqs: dict[str, str], model_name: str, window: int = 1000,
+              context: int = 7) -> np.ndarray:
     import torch
     from transformers import AutoTokenizer, EsmModel
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(model_name)
-    model = EsmModel.from_pretrained(model_name).to(device).eval()
-    if device == "cuda":
-        model = model.half()
-    print(f"ESM embeddings for {len(df)} variants on {device}")
+    model = EsmModel.from_pretrained(model_name, add_pooling_layer=False,
+                                     torch_dtype=torch.float16 if device == "cuda" else torch.float32)
+    model = model.to(device).eval()
+    print(f"{model_name}: embeddings for {len(df)} variants on {device}")
 
-    def residue_vec(seq: str, i: int) -> np.ndarray:
+    def residues(seq: str, i: int) -> tuple[np.ndarray, int]:
         start = min(max(0, i - window // 2), max(0, len(seq) - window))
-        win = seq[start:start + window]
-        ids = tok(win, return_tensors="pt")["input_ids"].to(device)
+        ids = tok(seq[start:start + window], return_tensors="pt")["input_ids"].to(device)
         with torch.no_grad():
-            h = model(ids).last_hidden_state[0]
-        return h[i - start + 1].float().cpu().numpy()  # +1 skips the start token
+            h = model(ids).last_hidden_state[0, 1:-1]  # drop start/end tokens
+        return h.float().cpu().numpy(), i - start
 
     out = []
     for r in df.itertuples():
         wt = seqs[r.gene_symbol]
         i = r.aa_pos - 1
         mut = wt[:i] + r.aa2 + wt[i + 1:]
-        e_wt, e_mut = residue_vec(wt, i), residue_vec(mut, i)
-        out.append(np.concatenate([e_mut - e_wt, e_mut]))
+        h_wt, j = residues(wt, i)
+        h_mut, _ = residues(mut, i)
+        lo, hi = max(0, j - context), min(len(h_wt), j + context + 1)
+        out.append(np.concatenate([h_mut[j] - h_wt[j], h_mut[j], (h_mut[lo:hi] - h_wt[lo:hi]).mean(0)]))
     return np.array(out)
 
 
 def build(blocks: dict[str, np.ndarray], names: list[str]) -> tuple[np.ndarray, list[int]]:
+    """Concatenate blocks; returns X and the column indices of all ESM blocks (reduced by PCA)."""
     parts, esm_idx, start = [], [], 0
     for n in names:
         b = blocks[n]
-        if n == "esm":
-            esm_idx = list(range(start, start + b.shape[1]))
+        if n.startswith("esm"):
+            esm_idx += list(range(start, start + b.shape[1]))
         parts.append(b)
         start += b.shape[1]
     return np.concatenate(parts, axis=1).astype(np.float64), esm_idx
 
 
+# ---------------------------------------------------------------- model selection
+def _prep(X_tr, X_te, esm_idx, k):
+    """Scale + PCA on the ESM columns (fit on train only), pass the rest through, then scale all."""
+    rest = [i for i in range(X_tr.shape[1]) if i not in set(esm_idx)]
+    parts_tr, parts_te = [X_tr[:, rest]], [X_te[:, rest]]
+    if esm_idx:
+        s = StandardScaler().fit(X_tr[:, esm_idx])
+        p = PCA(min(k, len(X_tr) - 1), random_state=0).fit(s.transform(X_tr[:, esm_idx]))
+        parts_tr.append(p.transform(s.transform(X_tr[:, esm_idx])))
+        parts_te.append(p.transform(s.transform(X_te[:, esm_idx])))
+    A, B = np.concatenate(parts_tr, 1), np.concatenate(parts_te, 1)
+    s2 = StandardScaler().fit(A)
+    return s2.transform(A), s2.transform(B)
+
+
+def _configs(head: str, esm_idx, pca_grid):
+    ks = pca_grid if esm_idx else [None]
+    if head == "gb":
+        return [(k, lr, d) for k in ks for lr in (0.03, 0.1) for d in (2, 3)]
+    return [(k, C) for k in ks for C in C_GRID]
+
+
+def _clf_scores(head, cfg_, A, y_tr, B):
+    if head == "gb":
+        clf = HistGradientBoostingClassifier(learning_rate=cfg_[1], max_depth=cfg_[2], max_iter=200,
+                                             class_weight="balanced", random_state=0).fit(A, y_tr)
+    else:
+        clf = LogisticRegression(C=cfg_[1], max_iter=5000, class_weight="balanced").fit(A, y_tr)
+    return clf.predict_proba(B)[:, 1]
+
+
+def _fit_predict(head, cfg_, X_tr, y_tr, X_te, esm_idx):
+    A, B = _prep(X_tr, X_te, esm_idx, cfg_[0] or 0)
+    return _clf_scores(head, cfg_, A, y_tr, B)
+
+
+def grouped_cv_scores(head, X, y, groups, esm_idx, cfg_) -> np.ndarray:
+    """Out-of-fold scores for every row of X under one hyperparameter setting."""
+    oof = np.zeros(len(y))
+    for tr, te in GroupKFold(N_FOLDS).split(X, y, groups):
+        oof[te] = _fit_predict(head, cfg_, X[tr], y[tr], X[te], esm_idx)
+    return oof
+
+
+def select(head, X, y, groups, esm_idx, pca_grid):
+    """Pick the setting with the best grouped-CV AUROC. Returns (setting, cv_auroc, oof_scores).
+    The scaling + PCA of each fold is computed once per PCA size and reused for every setting."""
+    folds = list(GroupKFold(N_FOLDS).split(X, y, groups))
+    ks = pca_grid if esm_idx else [None]
+    prepared = {(f, k): _prep(X[tr], X[te], esm_idx, k or 0) for f, (tr, te) in enumerate(folds) for k in ks}
+    best = None
+    for c in _configs(head, esm_idx, pca_grid):
+        oof = np.zeros(len(y))
+        for f, (tr, te) in enumerate(folds):
+            A, B = prepared[(f, c[0])]
+            oof[te] = _clf_scores(head, c, A, y[tr], B)
+        auc = roc_auc_score(y, oof)
+        if best is None or auc > best[1]:
+            best = (c, auc, oof)
+    return best
+
+
+def nested_cv(head, X, y, groups, esm_idx, pca_grid) -> np.ndarray:
+    """Every variant scored once by a model tuned and trained without it."""
+    oof = np.zeros(len(y))
+    for tr, te in GroupKFold(N_FOLDS).split(X, y, groups):
+        c, _, _ = select(head, X[tr], y[tr], groups[tr], esm_idx, pca_grid)
+        oof[te] = _fit_predict(head, c, X[tr], y[tr], X[te], esm_idx)
+    return oof
+
+
+# ---------------------------------------------------------------- job
 def run(cfg: dict, out: Path) -> None:
     t0 = time.time()
     out.mkdir(parents=True, exist_ok=True)
@@ -97,34 +188,53 @@ def run(cfg: dict, out: Path) -> None:
     ds["split"] = assign_splits(ds)
     assert_no_leakage(ds)
     ds.to_csv(out / "dataset.csv", index=False)
+    groups = (ds["pos"] // BLOCK_SIZE).to_numpy()  # same blocks as the locked split
     info = {"model_id": cfg["model_id"], "n": len(ds), "n_gof": int(ds["label"].sum()),
             "split_counts": ds.groupby("split")["label"].agg(["count", "sum"]).to_dict(orient="index"),
-            "feature_sets": {}}
+            "feature_sets": {}, "embed_seconds": {}}
 
     needs = {f for s in cfg["feature_sets"].values() for f in s["features"]}
     blocks = {"aa": aa_block(ds), "domain": domain_block(ds)}
-    if "esm" in needs:
-        t1 = time.time()
-        blocks["esm"] = esm_block(ds, seqs, cfg["protein_model"])
-        info["esm_seconds"] = round(time.time() - t1, 1)
+    models = cfg.get("protein_models") or ({"esm": cfg["protein_model"]} if "protein_model" in cfg else {})
+    for name, model_name in models.items():
+        if name in needs:
+            t1 = time.time()
+            blocks[name] = esm_block(ds, seqs, model_name)
+            info["embed_seconds"][name] = round(time.time() - t1, 1)
 
     y, split = ds["label"].to_numpy(), ds["split"].to_numpy()
+    trval = split != "test"
+    pca_grid = cfg.get("pca_grid", [8, 16, 32])
     for name, spec in cfg["feature_sets"].items():
+        t1 = time.time()
+        head = spec.get("head", "logistic")
         X, esm_idx = build(blocks, spec["features"])
-        if spec.get("head", "logistic") == "gb":
-            pipe, hinfo = train_gb(X, y, split, esm_idx, pca_k=16)
-        else:
-            pipe, hinfo = train_logistic(X, y, split, esm_idx, cfg.get("pca_grid", [8, 32]))
+
+        # Fixed split: tune by grouped CV on train+val, refit on train+val, score test.
+        best, cv_auc, oof_trval = select(head, X[trval], y[trval], groups[trval], esm_idx, pca_grid)
+        scores = np.zeros(len(y))
+        scores[trval] = oof_trval
+        scores[~trval] = _fit_predict(head, best, X[trval], y[trval], X[~trval], esm_idx)
+        pd.DataFrame({"variant_id": ds["variant_id"], "split": split, "score": scores}).to_csv(
+            out / f"predictions_{name}.csv", index=False)
+
+        if head == "logistic":  # portable linear head for the Rust engine
+            pipe = _logistic(esm_idx, X.shape[1], best[0], best[1]).fit(X[trval], y[trval])
             w, b = fold_linear(pipe, X.shape[1])
             (out / f"head_{name}.json").write_text(json.dumps({
                 "model_id": f"{cfg['model_id']}:{name}", "kind": "standardized_logistic",
                 "features": spec["features"], "mean": [0.0] * len(w), "scale": [1.0] * len(w),
                 "coef": w.tolist(), "intercept": b}))
-        scores = pipe.predict_proba(X)[:, 1]
-        pd.DataFrame({"variant_id": ds["variant_id"], "split": split, "score": scores}).to_csv(
-            out / f"predictions_{name}.csv", index=False)
-        info["feature_sets"][name] = {"features": spec["features"], "n_columns": X.shape[1], **hinfo}
-        print(f"[{name}] {hinfo}")
+
+        # Nested CV over all variants.
+        oof_all = nested_cv(head, X, y, groups, esm_idx, pca_grid)
+        pd.DataFrame({"variant_id": ds["variant_id"], "score": oof_all}).to_csv(
+            out / f"predictions_oof_{name}.csv", index=False)
+
+        info["feature_sets"][name] = {"features": spec["features"], "head": head, "n_columns": X.shape[1],
+                                      "setting": list(best), "trainval_cv_auroc": round(float(cv_auc), 4),
+                                      "seconds": round(time.time() - t1, 1)}
+        print(f"[{name}] {info['feature_sets'][name]}")
 
     info["total_seconds"] = round(time.time() - t0, 1)
     (out / "run_info.json").write_text(json.dumps(info, indent=2))

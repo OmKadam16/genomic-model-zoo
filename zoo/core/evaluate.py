@@ -123,6 +123,30 @@ def evaluate(dataset: pd.DataFrame, preds: pd.DataFrame, baselines: dict[str, pd
     return report
 
 
+def evaluate_oof(dataset: pd.DataFrame, preds: pd.DataFrame, reference: tuple[str, pd.DataFrame] | None) -> dict:
+    """Cross-validated estimate: every variant scored once by a model that never saw it.
+
+    preds must hold an out-of-fold score for every variant (nested CV, done by the job).
+    Uses the same metrics as the fixed-split evaluation; no threshold (no held-out val)."""
+    merged = dataset.merge(preds[["variant_id", "score"]], on="variant_id", how="left")
+    missing = int(merged["score"].isna().sum())
+    if missing:
+        raise ValueError(f"{missing} variants have no out-of-fold prediction")
+    y, s = merged["label"].to_numpy(), merged["score"].to_numpy()
+    report = {"mode": "out_of_fold", "model": score_set(y, s, None), "baselines": {}}
+    if reference is not None:
+        name, ref = reference
+        both = merged.merge(ref[["variant_id", "score"]].rename(columns={"score": "b"}), on="variant_id")
+        yb = both["label"].to_numpy()
+        report["baselines"][name] = {
+            "coverage_of_test": round(len(both) / len(merged), 4),
+            "baseline": score_set(yb, both["b"].to_numpy(), None),
+            "model_same_variants": score_set(yb, both["score"].to_numpy(), None),
+            "auroc_model_minus_baseline_95ci": _paired_delta_ci(yb, both["score"].to_numpy(), both["b"].to_numpy()),
+        }
+    return report
+
+
 def check_gate(report: dict, gate: dict) -> dict:
     m = report["model"]
     reasons = []
@@ -153,6 +177,8 @@ def main() -> None:
     ap.add_argument("--baseline", action="append", default=[], help="NAME=path.csv (repeatable)")
     ap.add_argument("--gate", type=Path, default=None, help="Model config YAML with a 'gate' section")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--oof", action="store_true",
+                    help="Out-of-fold mode: score all variants; first --baseline is the reference; gate from 'gate_cv'")
     args = ap.parse_args()
 
     baselines = {}
@@ -160,14 +186,19 @@ def main() -> None:
         name, path = item.split("=", 1)
         baselines[name] = pd.read_csv(path)
 
-    report = evaluate(pd.read_csv(args.dataset), pd.read_csv(args.predictions), baselines)
+    if args.oof:
+        ref = next(iter(baselines.items()), None)
+        report = evaluate_oof(pd.read_csv(args.dataset), pd.read_csv(args.predictions), ref)
+    else:
+        report = evaluate(pd.read_csv(args.dataset), pd.read_csv(args.predictions), baselines)
     if args.gate:
-        gate = yaml.safe_load(args.gate.read_text()).get("gate", {})
+        gate = yaml.safe_load(args.gate.read_text()).get("gate_cv" if args.oof else "gate", {})
         report["gate"] = check_gate(report, gate)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2))
     print(json.dumps(report.get("gate", {}), indent=2))
-    print(f"Model test AUROC {report['model']['auroc']:.3f}, AUPRC {report['model']['auprc']:.3f}")
+    where = "cross-validated" if args.oof else "test"
+    print(f"Model {where} AUROC {report['model']['auroc']:.3f}, AUPRC {report['model']['auprc']:.3f}")
 
 
 if __name__ == "__main__":
