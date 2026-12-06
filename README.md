@@ -22,7 +22,8 @@ AlphaMissense ───┴──────────────── basel
 | # | Disease | Genes | Status |
 |---|---|---|---|
 | 001 | Dravet syndrome | SCN1A | v2: hybrid 0.988 = AlphaMissense+type 0.988; DNA adds nothing (not released) |
-| 002 | Sodium channel GoF vs LoF | SCN1A–SCN11A | v4: 0.730 CV, but 0.560 (CI 0.36-0.77) on 46 independent lab-tested variants: fails confirmation, not released; v5 (predict measurements) ready, spec 008 |
+| 002 | Sodium channel GoF vs LoF | SCN1A–SCN11A | v5: GoF/LoF unchanged (0.730 CV, failed independent confirmation at 0.560); not released |
+| 002b | SCN5A peak current (cross-lab) | SCN5A | v5: **PASS**. Spearman 0.622 (CI 0.51–0.71) on 143 held-out variants from another lab; release candidate |
 
 Target list (117 diseases, tiered by data): see the "Disease-Specific Genomic Model Targets" sheet.
 

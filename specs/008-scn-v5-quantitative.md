@@ -1,6 +1,6 @@
 # 008 · Model #2, v5: predict measurements, not labels
 
-**Status:** built by PM (2026-12-05), ready to run on Kaggle
+**Status:** run 1 done (2026-12-05). A: PASS (0.622). B: no effect. See reports/scn_gof_v5/2026-12-05-run1.md
 **Config:** `configs/models/scn_gof_v5.yaml` · **Job:** `zoo.jobs.train_v5` · ~15 min on a T4
 
 ## Why
