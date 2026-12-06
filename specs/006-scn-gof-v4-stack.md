@@ -1,6 +1,6 @@
 # Spec 006: Sodium channel GOF vs LOF, v4 · stacked protein + region model (scn_gof_v4)
 
-**Owner:** Om · **PM:** Claude · **Status:** built by PM (2026-12-05), ready to run on Kaggle
+**Owner:** Om · **PM:** Claude · **Status:** run 1 done (2026-12-05), see reports/scn_gof_v4/2026-12-05-run1.md
 **Depends on:** reports/scn_gof_v3/2026-12-05-run1.md
 
 ## Why
