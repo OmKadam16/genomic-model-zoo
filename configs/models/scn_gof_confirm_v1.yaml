@@ -1,0 +1,23 @@
+# Model #2, independent confirmation. Spec: specs/007-scn-gof-confirm.md
+# Frozen heads from scn_gof_v4 (no retraining, no retuning) scored on 46 lab-tested sodium channel
+# variants that are not in training (data/external/README.md).
+# Pre-registered BEFORE scoring (2026-12-05): primary = stack_plus; reference = domain_plus.
+model_id: scn_gof_confirm_v1
+job: confirm_gof
+frozen_from: results/scn_gof_v4
+external: data/external/scn_gof_confirm_v1.csv
+external_sha256: 920e98f6c45032392c4833d945576edc86227c7f284a6ef68ef14fb834125da7
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+heads: [stack_plus, esm650_plus, domain_plus]
+
+reference_set: domain_plus
+primary: stack_plus
+
+# Same release bar as v4. Minimum counts lowered to what exists (14 GoF / 32 LoF).
+gate_cv:
+  min_test_pathogenic: 10
+  min_test_benign: 20
+  min_auroc: 0.80
+  must_beat: [domain_plus_model]
+  must_beat_significant: true

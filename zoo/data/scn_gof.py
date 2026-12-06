@@ -161,6 +161,28 @@ def load_inferred(path: Path, exclude: set[tuple[str, int, str]], family_aln: Pa
     return pd.DataFrame(rows).drop_duplicates("variant_id").reset_index(drop=True)
 
 
+def annotate(raw: pd.DataFrame) -> pd.DataFrame:
+    """Place external variants (columns gene, aa1, aa_pos, aa2, label) on the SCN alignment,
+    with the same columns as load(). Rows whose residue doesn't match the canonical sequence
+    or that fall outside the alignment raise an error (external sets are checked when built)."""
+    seqs = sequences()
+    maps, domains = alignment_maps()
+    rows = []
+    for r in raw.itertuples():
+        s = seqs[r.gene]
+        if r.aa_pos > len(s) or s[r.aa_pos - 1] != r.aa1 or r.aa_pos not in maps[r.gene]:
+            raise ValueError(f"{r.gene} {r.aa1}{r.aa_pos}{r.aa2}: not on the canonical sequence/alignment")
+        idx = maps[r.gene][r.aa_pos]
+        d = domains.get(idx)
+        rows.append({
+            "variant_id": f"{r.gene}:p.{r.aa1}{r.aa_pos}{r.aa2}", "gene_symbol": r.gene,
+            "aa_pos": int(r.aa_pos), "aa1": r.aa1, "aa2": r.aa2, "label": int(r.label),
+            "aln_index": idx, "domain": d, "consequence": domain_group(d), "repeat": repeat_of(d),
+            "source": getattr(r, "source", ""), "gene": "SCN_family", "chrom": "aln", "pos": idx * ALN_SCALE,
+        })
+    return pd.DataFrame(rows)
+
+
 def load() -> tuple[pd.DataFrame, dict[str, str]]:
     raw = pd.read_csv(SCION / "gof_lof_variants.csv")
     seqs = sequences()

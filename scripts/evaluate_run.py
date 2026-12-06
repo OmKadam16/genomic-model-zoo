@@ -61,10 +61,11 @@ def main() -> None:
         rows.append((name, m["model"]["auroc"], m["model"]["auroc_95ci"], miss.get("auroc"),
                      am.get("auroc_model_minus_baseline_95ci"), m["gate"]["passed"], m["gate"]["reasons"]))
 
-    width = max([11] + [len(r[0]) + 2 for r in rows])
+    width = max([11] + [len(r[0]) + 2 for r in rows] + [len(p.stem) - 14 for p in base.glob("predictions_oof_*.csv")])
     primary = cfg.get("primary")
-    print(f"\nFIXED TEST SPLIT")
-    _table(rows, "test AUROC", ref_name, width, primary)
+    if rows:  # external confirmation runs have no fixed split
+        print(f"\nFIXED TEST SPLIT")
+        _table(rows, "test AUROC", ref_name, width, primary)
 
     # Cross-validated estimate (nested CV): every variant scored once by a model that never saw it.
     oof = sorted(base.glob("predictions_oof_*.csv"))
@@ -89,7 +90,9 @@ def main() -> None:
             d = m["baselines"].get(ref_name, {}).get("auroc_model_minus_baseline_95ci")
             cv_rows.append((name, m["model"]["auroc"], m["model"]["auroc_95ci"], None, d,
                             m["gate"]["passed"], m["gate"]["reasons"]))
-        print(f"\nCROSS-VALIDATED, ALL VARIANTS (primary metric when gate_cv is set)")
+        title = ("EXTERNAL SET, FROZEN MODELS (never-seen variants)" if cfg.get("job") == "confirm_gof"
+                 else "CROSS-VALIDATED, ALL VARIANTS (primary metric when gate_cv is set)")
+        print(f"\n{title}")
         _table(cv_rows, "CV AUROC", ref_name, width, primary)
     if primary:
         print(f"\n* = primary model, chosen before the run. Full numbers: runs/{model_id}/metrics_*.json")
