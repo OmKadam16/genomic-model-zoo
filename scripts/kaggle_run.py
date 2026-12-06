@@ -76,7 +76,12 @@ def main() -> None:
             "enable_gpu": True, "enable_internet": True,
             "dataset_sources": [], "competition_sources": [], "kernel_sources": [],
         }, indent=2))
-        print(sh("kaggle", "kernels", "push", "-p", str(build)))
+        pushed = sh("kaggle", "kernels", "push", "-p", str(build))
+        print(pushed)
+        # Kaggle may normalize the slug (e.g. Om_Kadam0716 -> omkadam0716); use the id it reports.
+        if "/code/" in pushed:
+            kernel = pushed.split("/code/")[-1].split()[0].strip().rstrip(".")
+        (ROOT / "build" / "kaggle" / f"{model_id}.kernel").write_text(kernel)
         print(f"Running on Kaggle: https://www.kaggle.com/code/{kernel}")
         if args.no_wait:
             return
@@ -90,6 +95,9 @@ def main() -> None:
             if "error" in status or "cancel" in status:
                 sys.exit(f"Kaggle run failed. Open the log: https://www.kaggle.com/code/{kernel}")
 
+    saved = ROOT / "build" / "kaggle" / f"{model_id}.kernel"
+    if args.fetch:
+        kernel = saved.read_text().strip() if saved.exists() else kernel.lower().replace("_", "")
     run_dir.mkdir(parents=True, exist_ok=True)
     print(sh("kaggle", "kernels", "output", kernel, "-p", str(run_dir)))
     print(f"Results in {run_dir.relative_to(ROOT)}. Next: python scripts/evaluate_run.py {model_id}")
