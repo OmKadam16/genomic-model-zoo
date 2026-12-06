@@ -86,29 +86,68 @@ HEYNE_URL = ("https://raw.githubusercontent.com/heyhen/funNCion/" + HEYNE_COMMIT
              "/SupplementaryTable_S1_pathvariantsusedintraining_revision2.txt")
 
 
-def download_heyne(cache: Path) -> Path:
-    """Heyne et al. 2020 (Sci Transl Med) variant table, from the authors' GitHub (GPL-2).
-    Downloaded at run time, not stored in this repo."""
+HEYNE_ALN_URL = ("https://raw.githubusercontent.com/heyhen/funNCion/" + HEYNE_COMMIT +
+                 "/scncacaa_familyalignedCACNA1Acantranscript.txt")
+
+
+def download_heyne(cache: Path) -> tuple[Path, Path]:
+    """Heyne et al. 2020 (Sci Transl Med) variant table and SCN/CACNA1 family alignment, from
+    the authors' GitHub (GPL-2). Downloaded at run time, not stored in this repo."""
     import urllib.request
     cache.mkdir(parents=True, exist_ok=True)
-    dest = cache / "heyne2020_S1.txt"
-    if not dest.exists():
-        urllib.request.urlretrieve(HEYNE_URL, dest)
-    return dest
+    table, aln = cache / "heyne2020_S1.txt", cache / "heyne2020_family_alignment.txt"
+    for url, dest in ((HEYNE_URL, table), (HEYNE_ALN_URL, aln)):
+        if not dest.exists():
+            urllib.request.urlretrieve(url, dest)
+    return table, aln
 
 
-def load_inferred(path: Path, exclude: set[tuple[str, int, str]]) -> pd.DataFrame:
-    """GOF/LOF inferred from patient phenotypes (Heyne et al. 2020), SCN genes only.
+def family_alignment(path: Path) -> tuple[dict[str, str], dict[str, dict[int, int]]]:
+    """Sequences of all SCN and CACNA1 genes, and for each gene a map residue position -> our SCN
+    alignment index, going through the family alignment (columns where an SCN gene has a residue)."""
+    aln = pd.read_csv(path, sep="\t", dtype=str).fillna("-")
+    ours = sequences()
+    maps, _ = alignment_maps()
+    seqs, colpos = {}, {}
+    for g in aln.columns:
+        p, cols = 0, []
+        for c in aln[g]:
+            if c != "-":
+                p += 1
+                cols.append(p)
+            else:
+                cols.append(None)
+        seqs[g], colpos[g] = "".join(c for c in aln[g] if c != "-"), cols
+    col2idx = {}
+    for col in range(len(aln)):
+        for g in GENES:
+            p = colpos[g][col]
+            if p and seqs[g] == ours[g] and p in maps[g]:
+                col2idx[col] = maps[g][p]
+                break
+    gene_maps = {g: {p: col2idx[c] for c, p in enumerate(colpos[g]) if p and c in col2idx} for g in aln.columns}
+    return seqs, gene_maps
+
+
+def load_inferred(path: Path, exclude: set[tuple[str, int, str]], family_aln: Path | None = None) -> pd.DataFrame:
+    """GOF/LOF inferred from patient phenotypes (Heyne et al. 2020).
+    SCN genes always; with `family_aln`, calcium channel (CACNA1*) variants too, placed on our SCN
+    alignment through the family alignment (shared GOF/LOF patterns across the family, per Heyne).
     Training data only: never scored. Variants already in the functional set are dropped
     (their lab label wins; 127 of 131 overlapping labels agree)."""
     d = pd.read_csv(path, sep="\t", encoding="latin-1")
-    d = d[(d["used_in_functional_prediction"] == 1) & d["gene"].isin(GENES)
-          & d["prd_mech_revised"].isin(["gof", "lof"])]
+    keep_gene = d["gene"].isin(GENES) | (d["gene"].str.startswith("CACNA1") if family_aln else False)
+    d = d[(d["used_in_functional_prediction"] == 1) & keep_gene & d["prd_mech_revised"].isin(["gof", "lof"])]
     seqs = sequences()
     maps, domains = alignment_maps()
+    if family_aln is not None:
+        fam_seqs, fam_maps = family_alignment(family_aln)
+        for g in fam_seqs:
+            if g not in GENES:
+                seqs[g], maps[g] = fam_seqs[g], fam_maps[g]
     rows = []
     for r in d.itertuples():
-        s = seqs[r.gene]
+        s = seqs.get(r.gene, "")
         if (r.gene, r.pos, r.altAA) in exclude or r.pos > len(s) or s[r.pos - 1] != r.refAA or r.pos not in maps[r.gene]:
             continue
         idx = maps[r.gene][r.pos]

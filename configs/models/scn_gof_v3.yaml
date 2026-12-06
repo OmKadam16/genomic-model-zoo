@@ -1,10 +1,11 @@
 # Model #2, v3. Spec: specs/005-scn-gof-v3-more-data.md
 # Label: 1 = gain of function, 0 = loss of function. Only functionally tested variants are scored;
-# phenotype-inferred variants (Heyne et al. 2020) are extra TRAINING data only.
+# phenotype-inferred variants (Heyne et al. 2020; 727 = 540 sodium + 187 calcium) are extra TRAINING data only.
 # Pre-registered BEFORE the run (2026-12-05): primary = hybrid650_plus; primary metric = nested CV.
 model_id: scn_gof_v3
 job: gof
 inferred_data: true
+inferred_calcium: true   # + calcium channel (CACNA1*) variants via the SCN/CACNA1 family alignment
 protein_models:
   esm650: facebook/esm2_t33_650M_UR50D
 pca_grid: [8, 16, 32]
@@ -14,7 +15,8 @@ feature_sets:
   domain_plus:     {features: [domain, aa], head: logistic, train_on: plus_inferred}         # REFERENCE
   esm650:          {features: [esm650], head: logistic}
   esm650_plus:     {features: [esm650], head: logistic, train_on: plus_inferred}
-  hybrid650_plus:  {features: [esm650, domain, aa], head: logistic, train_on: plus_inferred}  # PRIMARY
+  hybrid650_plus_scn: {features: [esm650, domain, aa], head: logistic, train_on: plus_inferred_scn}  # sodium only
+  hybrid650_plus:  {features: [esm650, domain, aa], head: logistic, train_on: plus_inferred}  # PRIMARY (sodium + calcium)
 
 reference_set: domain_plus
 primary: hybrid650_plus

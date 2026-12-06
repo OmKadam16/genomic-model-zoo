@@ -215,9 +215,14 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
 
     inf = None
     if cfg.get("inferred_data"):
-        inf = scn_gof.load_inferred(scn_gof.download_heyne(cache), set(zip(ds["gene_symbol"], ds["aa_pos"], ds["aa2"])))
+        table, fam = scn_gof.download_heyne(cache)
+        fam = fam if cfg.get("inferred_calcium") else None
+        inf = scn_gof.load_inferred(table, set(zip(ds["gene_symbol"], ds["aa_pos"], ds["aa2"])), fam)
+        if fam is not None:  # calcium channel sequences for the protein model
+            seqs = {**scn_gof.family_alignment(fam)[0], **seqs}
         inf.to_csv(out / "inferred_training_variants.csv", index=False)
         info["n_inferred"], info["n_inferred_gof"] = len(inf), int(inf["label"].sum())
+        info["n_inferred_by_gene"] = inf["gene_symbol"].value_counts().to_dict()
     allv = pd.concat([ds, inf], ignore_index=True) if inf is not None else ds
     n = len(ds)
 
@@ -240,10 +245,12 @@ def run(cfg: dict, out: Path, cache: Path = Path("cache")) -> None:
         X_all, esm_idx = build(blocks, spec["features"])
         X = X_all[:n]
         extra = None
-        if spec.get("train_on", "functional") == "plus_inferred":
+        train_on = spec.get("train_on", "functional")
+        if train_on in ("plus_inferred", "plus_inferred_scn"):
             if inf is None:
-                raise ValueError(f"{name}: train_on plus_inferred needs inferred_data: true")
-            extra = (X_all[n:], inf["label"].to_numpy(), (inf["pos"] // BLOCK_SIZE).to_numpy())
+                raise ValueError(f"{name}: train_on {train_on} needs inferred_data: true")
+            use = np.ones(len(inf), bool) if train_on == "plus_inferred" else inf["gene_symbol"].str.startswith("SCN").to_numpy()
+            extra = (X_all[n:][use], inf["label"].to_numpy()[use], (inf["pos"] // BLOCK_SIZE).to_numpy()[use])
 
         # Fixed split: tune by grouped CV on train+val, refit on train+val (+ inferred outside test blocks).
         sub = None
