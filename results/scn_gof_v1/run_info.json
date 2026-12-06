@@ -1,0 +1,68 @@
+{
+  "model_id": "scn_gof_v1",
+  "n": 348,
+  "n_gof": 138,
+  "split_counts": {
+    "test": {
+      "count": 75,
+      "sum": 45
+    },
+    "train": {
+      "count": 229,
+      "sum": 84
+    },
+    "val": {
+      "count": 44,
+      "sum": 9
+    }
+  },
+  "feature_sets": {
+    "domain": {
+      "features": [
+        "domain",
+        "aa"
+      ],
+      "n_columns": 65,
+      "head": "logistic",
+      "pca_k": null,
+      "C": 1.0,
+      "val_auroc": 0.7301587301587301
+    },
+    "esm": {
+      "features": [
+        "esm"
+      ],
+      "n_columns": 2560,
+      "head": "logistic",
+      "pca_k": 32,
+      "C": 0.03,
+      "val_auroc": 0.47301587301587306
+    },
+    "hybrid": {
+      "features": [
+        "esm",
+        "domain",
+        "aa"
+      ],
+      "n_columns": 2625,
+      "head": "logistic",
+      "pca_k": 32,
+      "C": 1.0,
+      "val_auroc": 0.7492063492063492
+    },
+    "hybrid_gb": {
+      "features": [
+        "esm",
+        "domain",
+        "aa"
+      ],
+      "n_columns": 2625,
+      "head": "gb",
+      "learning_rate": 0.1,
+      "max_depth": 3,
+      "val_auroc": 0.4888888888888888
+    }
+  },
+  "esm_seconds": 127.5,
+  "total_seconds": 163.0
+}

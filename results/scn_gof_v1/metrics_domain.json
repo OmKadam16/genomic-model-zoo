@@ -1,0 +1,88 @@
+{
+  "split_counts": {
+    "test": {
+      "n": 75,
+      "n_pathogenic": 45
+    },
+    "train": {
+      "n": 229,
+      "n_pathogenic": 84
+    },
+    "val": {
+      "n": 44,
+      "n_pathogenic": 9
+    }
+  },
+  "model": {
+    "n": 75,
+    "n_pathogenic": 45,
+    "n_benign": 30,
+    "auroc": 0.6540740740740741,
+    "auprc": 0.7838892486139253,
+    "auroc_95ci": [
+      0.5255648387096775,
+      0.7668691872643485
+    ],
+    "threshold": 0.7000589502284514,
+    "mcc": 0.18005965464253748
+  },
+  "baselines": {},
+  "by_consequence": {
+    "c_term": {
+      "n": 6,
+      "n_pathogenic": 6,
+      "note": "too few to score"
+    },
+    "inactivation_gate": {
+      "n": 11,
+      "n_pathogenic": 11,
+      "note": "too few to score"
+    },
+    "intracellular_linker": {
+      "n": 9,
+      "n_pathogenic": 7,
+      "note": "too few to score"
+    },
+    "pore_loop": {
+      "n": 6,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "s4": {
+      "n": 8,
+      "n_pathogenic": 3,
+      "note": "too few to score"
+    },
+    "s4s5_linker": {
+      "n": 9,
+      "n_pathogenic": 8,
+      "note": "too few to score"
+    },
+    "s5": {
+      "n": 8,
+      "n_pathogenic": 6,
+      "note": "too few to score"
+    },
+    "s5s6_linker": {
+      "n": 6,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "s6": {
+      "n": 3,
+      "n_pathogenic": 0,
+      "note": "too few to score"
+    },
+    "vsd_other": {
+      "n": 9,
+      "n_pathogenic": 4,
+      "note": "too few to score"
+    }
+  },
+  "gate": {
+    "passed": false,
+    "reasons": [
+      "AUROC 0.654 below 0.8"
+    ]
+  }
+}
