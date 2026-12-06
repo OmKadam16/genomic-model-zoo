@@ -139,6 +139,10 @@ def check_gate(report: dict, gate: dict) -> dict:
             reasons.append(f"baseline {name} missing")
         elif b["model_same_variants"]["auroc"] <= b["baseline"]["auroc"]:
             reasons.append(f"does not beat {name} on the same test variants")
+        elif gate.get("must_beat_significant", False) and b["auroc_model_minus_baseline_95ci"][0] <= 0:
+            # Small test sets: a higher point estimate can be pure noise. Require the 95% CI
+            # of the AUROC difference to sit above zero.
+            reasons.append(f"beats {name} only within noise (95% CI of the difference includes 0)")
     return {"passed": not reasons, "reasons": reasons}
 
 

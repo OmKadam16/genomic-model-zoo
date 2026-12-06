@@ -62,6 +62,15 @@ def test_evaluate_by_consequence_and_paired_delta():
     assert 0 < lo <= hi
 
 
+def test_gate_significance_rejects_noise_wins():
+    rep = {"model": {"n_pathogenic": 30, "n_benign": 30, "auroc": 0.9},
+           "baselines": {"B": {"baseline": {"auroc": 0.80}, "model_same_variants": {"auroc": 0.82},
+                               "auroc_model_minus_baseline_95ci": [-0.05, 0.09]}}}
+    loose = check_gate(rep, {"min_auroc": 0.8, "must_beat": ["B"]})
+    strict = check_gate(rep, {"min_auroc": 0.8, "must_beat": ["B"], "must_beat_significant": True})
+    assert loose["passed"] and not strict["passed"]
+
+
 def test_evaluate_requires_every_test_variant():
     df = _toy()
     preds = pd.DataFrame({"variant_id": df["variant_id"][:10], "score": 0.5})

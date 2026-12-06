@@ -1,0 +1,22 @@
+# Model #2. Spec: specs/003-scn-gof-lof.md
+# Label: 1 = gain of function, 0 = loss of function. The evaluator's "pathogenic" counts = GOF.
+model_id: scn_gof_v1
+job: gof
+genes: [SCN1A, SCN2A, SCN3A, SCN4A, SCN5A, SCN8A, SCN9A, SCN10A, SCN11A]
+protein_model: facebook/esm2_t33_650M_UR50D
+pca_grid: [8, 16, 32]
+
+feature_sets:
+  domain:    {features: [domain, aa], head: logistic}        # baseline: where the variant sits
+  esm:       {features: [esm], head: logistic}               # protein language model only
+  hybrid:    {features: [esm, domain, aa], head: logistic}   # Rust-exportable
+  hybrid_gb: {features: [esm, domain, aa], head: gb}
+
+reference_set: domain        # every other set is compared against this one
+primary: hybrid
+gate:
+  min_test_pathogenic: 15    # here: GOF variants in test
+  min_test_benign: 15        # here: LOF variants in test
+  min_auroc: 0.80
+  must_beat: [domain_model]
+  must_beat_significant: true   # ~75 test variants: a win must be outside the noise

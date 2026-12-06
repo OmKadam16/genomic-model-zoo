@@ -3,8 +3,8 @@
   python scripts/evaluate_run.py dravet_scn1a_v2
 
 Reads runs/<model_id>/out/ and writes runs/<model_id>/metrics_<set>.json, then prints
-a comparison table. The "am" set's predictions are passed to the others as the
-baseline "am_model", so the gate can check that DNA context adds something.
+a comparison table. The reference set's predictions (config `reference_set`, default "am") are passed to
+the others as the baseline "<ref>_model", so the gate can check the new features add something.
 """
 
 from __future__ import annotations
@@ -32,7 +32,9 @@ def main() -> None:
     preds = sorted(base.glob("predictions_*.csv"))
     if not preds and (base / "predictions.csv").exists():  # v1 layout
         preds = [base / "predictions.csv"]
-    am_model = base / "predictions_am.csv"
+    ref = cfg.get("reference_set", "am")
+    ref_name = f"{ref}_model"
+    ref_preds = base / f"predictions_{ref}.csv"
     am_base = base / "baseline_alphamissense.csv"
 
     rows = []
@@ -41,10 +43,10 @@ def main() -> None:
         baselines = []
         if am_base.exists():
             baselines += ["--baseline", f"AlphaMissense={am_base}"]
-        if am_model.exists() and name != "am":
-            baselines += ["--baseline", f"am_model={am_model}"]
+        if ref_preds.exists() and name != ref:
+            baselines += ["--baseline", f"{ref_name}={ref_preds}"]
         g = dict(gate)
-        g["must_beat"] = [b for b in gate.get("must_beat", []) if not (name == "am" and b == "am_model")]
+        g["must_beat"] = [b for b in gate.get("must_beat", []) if not (name == ref and b == ref_name)]
         with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as fh:
             yaml.safe_dump({"gate": g}, fh)
         out = run / f"metrics_{name}.json"
@@ -55,11 +57,11 @@ def main() -> None:
             sys.exit(rc)
         m = json.loads(out.read_text())
         miss = m.get("by_consequence", {}).get("missense", {})
-        am = m["baselines"].get("am_model", {})
+        am = m["baselines"].get(ref_name, {})
         rows.append((name, m["model"]["auroc"], m["model"]["auroc_95ci"], miss.get("auroc"),
                      am.get("auroc_model_minus_baseline_95ci"), m["gate"]["passed"], m["gate"]["reasons"]))
 
-    print(f"\n{'set':<11}{'test AUROC':>11}  {'95% CI':<15}{'missense':>9}  {'vs am_model (CI of diff)':<26}gate")
+    print(f"\n{'set':<11}{'test AUROC':>11}  {'95% CI':<15}{'missense':>9}  {'vs ' + ref_name + ' (CI of diff)':<26}gate")
     for name, auc, ci, miss, d, ok, why in rows:
         ms = f"{miss:.3f}" if miss is not None else "  -  "
         ds = f"[{d[0]:+.3f}, {d[1]:+.3f}]" if d else "-"
