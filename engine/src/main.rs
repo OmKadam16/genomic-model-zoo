@@ -26,6 +26,28 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// ESM-2 variant features (the `esm_block` recipe) and/or ESM-1v masked-marginal LLR, in pure Rust.
+    Esm {
+        /// Directory with config.json + model.safetensors (Hugging Face layout)
+        #[arg(long)]
+        model_dir: PathBuf,
+        /// Plain protein sequence (one line) or FASTA
+        #[arg(long)]
+        seq: PathBuf,
+        /// Comma-separated variants such as R1193Q,D372N
+        #[arg(long)]
+        variants: String,
+        /// features | llr
+        #[arg(long, default_value = "features")]
+        mode: String,
+        #[arg(long, default_value_t = 1000)]
+        window: usize,
+        #[arg(long, default_value_t = 7)]
+        context: usize,
+        /// JSON output
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Score precomputed embeddings with a disease head.
     Score {
         #[arg(long)]
@@ -62,6 +84,26 @@ fn main() -> Result<()> {
                 out.display(),
                 t.elapsed().as_secs_f64()
             );
+        }
+        Cmd::Esm { model_dir, seq, variants, mode, window, context, out } => {
+            let seq: String = fs::read_to_string(&seq)?.lines().filter(|l| !l.starts_with('>')).collect::<String>().trim().to_string();
+            let m = zoo_engine::esm::Esm::load(&model_dir)?;
+            let t = Instant::now();
+            let mut res = serde_json::Map::new();
+            for v in variants.split(',').map(str::trim).filter(|v| !v.is_empty()) {
+                let (alt, pos) = (v.chars().last().unwrap(), v[1..v.len() - 1].parse::<usize>()?);
+                if seq.chars().nth(pos - 1) != v.chars().next() {
+                    bail!("{v}: wild-type residue does not match the sequence");
+                }
+                let val = if mode == "llr" {
+                    serde_json::json!(zoo_engine::esm::masked_marginal_llr(&m, &seq, pos, alt, window)?)
+                } else {
+                    serde_json::json!(zoo_engine::esm::variant_features(&m, &seq, pos, alt, window, context)?)
+                };
+                res.insert(v.to_string(), val);
+            }
+            fs::write(&out, serde_json::to_string(&res)?)?;
+            eprintln!("{} variants in {:.1}s ({mode})", res.len(), t.elapsed().as_secs_f64());
         }
         Cmd::Score { head, features, ids, out } => {
             let head = Head::load(&head)?;
