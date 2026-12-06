@@ -1,4 +1,5 @@
 ---
+license: cc-by-4.0
 library_name: other
 tags:
   - biology
@@ -53,3 +54,10 @@ Tools: `score_scn5a_variants`, `scn5a_model_info`. Answers always carry the cave
 ## Code and reproduction
 https://github.com/OmKadam16/genomic-model-zoo (`python -m zoo.jobs.release_v7`). Training data: Kroncke 2020 and
 O'Neill 2026 peak-current measurements; features from AlphaMissense, gnomAD v4.1, AlphaFold, ESM-2/ESM-1v.
+
+## Attribution (CC BY 4.0 inputs)
+- AlphaFold protein structure database model of SCN5A (AF-Q14524), Google DeepMind / EMBL-EBI, CC BY 4.0: Jumper et al. 2021; Varadi et al. 2022.
+- AlphaMissense pathogenicity scores, Google DeepMind, CC BY 4.0: Cheng et al. 2023.
+- gnomAD v4.1 allele counts (CC0): Karczewski et al. / Chen et al.
+- Training measurements: Kroncke et al. 2020; O'Neill et al. 2026. Protein models: ESM-2 and ESM-1v (Meta AI, MIT).
+This table is a derived work and is shared under CC BY 4.0; please credit the sources above.
