@@ -1,0 +1,41 @@
+# Model #2b, v7. Spec: specs/010-scn5a-extra-features.md
+# Pre-registered BEFORE the run (2026-12-06). Same locked holdout as v6; v6 scored 0.841 (AlphaMissense 0.844).
+# Primary = stack_everything, fixed now. The other sets are ablations (reported, never used to pick the primary).
+model_id: scn_gof_v7
+job: v7
+holdout:
+  path: data/external/scn5a_holdout_009.csv
+  sha256: 985e95d6fc24ca5c5b47a1f9129b23f9fdb7af25413240371d402d233cedfd98
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+  esm3b: facebook/esm2_t36_3B_UR50D
+esm1v_models:
+  - facebook/esm1v_t33_650M_UR90S_1
+  - facebook/esm1v_t33_650M_UR90S_2
+  - facebook/esm1v_t33_650M_UR90S_3
+  - facebook/esm1v_t33_650M_UR90S_4
+  - facebook/esm1v_t33_650M_UR90S_5
+esm650_features: [esm650]
+pca_grid: [8, 16, 32, 64]
+sets:                      # members are scores on the training percentile scale
+  esm650: [esm650]         # REFERENCE 1
+  alphamissense: [am]      # REFERENCE 2
+  stack_v6: [esm650, am, esm1v]                       # the v6 primary, re-run for a paired comparison
+  plus_esm3b: [esm650, am, esm1v, esm3b]
+  plus_conservation: [esm650, am, esm1v, cons]
+  plus_structure: [esm650, am, esm1v, struct]
+  plus_gnomad: [esm650, am, esm1v, gnomad]
+  plus_neighbours: [esm650, am, esm1v, nbr]
+  plus_tab_gbm: [esm650, am, esm1v, tab_gbm]
+  stack_everything: [esm650, am, esm1v, esm3b, cons, struct, gnomad, nbr, tab_gbm]   # PRIMARY
+primary: stack_everything
+references: [esm650, alphamissense]
+also_vs: stack_v6
+# Pass: primary AUROC >= 0.90 and above the esm650 reference (locked evaluator gate). The 95% CI is always
+# reported; with 88 variants it spans about +-0.09. A point estimate of 0.90 means 'roughly 0.81-0.97'.
+gate_cv:
+  min_test_pathogenic: 30
+  min_test_benign: 50
+  min_auroc: 0.90
+  must_beat: [esm650_model]
+  must_beat_significant: false

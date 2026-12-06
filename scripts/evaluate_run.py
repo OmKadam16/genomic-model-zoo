@@ -29,7 +29,7 @@ def main() -> None:
     cfg = yaml.safe_load((ROOT / "configs" / "models" / f"{model_id}.yaml").read_text())
     if cfg.get("job") == "v5":
         return evaluate_v5(cfg, run, base)
-    if cfg.get("job") == "v6":
+    if cfg.get("job") in ("v6", "v7"):
         return evaluate_v6(cfg, run, base)
     gate = cfg.get("gate", {})
 
@@ -107,11 +107,14 @@ def evaluate_v6(cfg: dict, run: Path, base: Path) -> None:
     hdir = base / "holdout"
     ref, am = "esm650", "alphamissense"
     print("\nSCN5A peak current, LOCKED HOLDOUT (whole 20-residue blocks never seen in training)")
-    print(f"{'set':<17}{'AUROC':>7}  {'95% CI':<16}{'vs esm650 (CI)':<24}{'vs AlphaMissense (CI)':<24}gate")
+    also = cfg.get("also_vs")
+    print(f"{'set':<17}{'AUROC':>7}  {'95% CI':<16}{'vs esm650 (CI)':<24}{'vs AlphaMissense (CI)':<24}"
+          + (f"{'vs ' + also + ' (CI)':<28}" if also else "") + "gate")
     for p in sorted(hdir.glob("predictions_*.csv")):
         name = p.stem.removeprefix("predictions_")
         res = {}
-        for tag, refname in (("ref", ref), ("am", am)):
+        extra = (("also", cfg["also_vs"]),) if cfg.get("also_vs") else ()
+        for tag, refname in (("ref", ref), ("am", am), *extra):
             if name == refname:
                 continue
             args = ["--oof", "--dataset", str(hdir / "dataset.csv"), "--predictions", str(p),
@@ -136,7 +139,7 @@ def evaluate_v6(cfg: dict, run: Path, base: Path) -> None:
         gs = ("PASS" if g["passed"] else "fail") if g else "-"
         tag = name + ("*" if name == cfg["primary"] else "")
         print(f"{tag:<17}{auc:>7.3f}  [{ci[0]:.3f}, {ci[1]:.3f}]  {d(res.get('ref'), ref):<24}"
-              f"{d(res.get('am'), am):<24}{gs}")
+              f"{d(res.get('am'), am):<24}" + (f"{d(res.get('also'), also):<28}" if also else "") + f"{gs}")
         for why in (g or {}).get("reasons", []):
             print(f"{'':<19}- {why}")
     print(f"\n* = primary, chosen before the run. n={m['model']['n_pathogenic'] + m['model']['n_benign']} "
