@@ -62,7 +62,7 @@ def main() -> None:
             sys.exit("Commit your changes first: Kaggle installs the code from GitHub.")
         commit = sh("git", "rev-parse", "HEAD")
         sh("git", "fetch", "origin", "--quiet")
-        if commit not in sh("git", "branch", "-r", "--contains", commit, check=False):
+        if not sh("git", "branch", "-r", "--contains", commit, check=False):
             sys.exit("Push your commit first (git push): Kaggle can only install code that is on GitHub.")
 
         build = ROOT / "build" / "kaggle" / model_id
