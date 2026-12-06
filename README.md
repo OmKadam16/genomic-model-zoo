@@ -22,7 +22,7 @@ AlphaMissense ───┴──────────────── basel
 | # | Disease | Genes | Status |
 |---|---|---|---|
 | 001 | Dravet syndrome | SCN1A | v2: hybrid 0.988 = AlphaMissense+type 0.988; DNA adds nothing (not released) |
-| 002 | Sodium channel GoF vs LoF | SCN1A–SCN11A | v2 nested CV: best ESM-2 650M 0.711 vs region rule 0.664, not significant; data-limited |
+| 002 | Sodium channel GoF vs LoF | SCN1A–SCN11A | v3: ESM-2 + 727 extra labels = 0.734 CV, significantly beats region rule (secondary); primary fails; below 0.80 bar |
 
 Target list (117 diseases, tiered by data): see the "Disease-Specific Genomic Model Targets" sheet.
 
