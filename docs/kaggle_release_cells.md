@@ -9,3 +9,8 @@ Setup cell (same as before): clone repo with GITHUB_TOKEN, `pip install -q -e ".
    `python -m zoo.jobs.release_v7 table --out runs/scn_gof_v7/release --max-minutes 560`
    Stages: esm650, esm3b (the slow one), esm1v_1..5. Use `--stages esm650,esm1v_1,...` to split across sessions.
 3. Assemble (CPU): `python -m zoo.jobs.release_v7 assemble --out runs/scn_gof_v7/release` -> `scn5a_scores.csv`.
+
+## Simplest way (one resumable step; rerun until it prints ALL DONE)
+After the setup cell:  `python scripts/release_step.py --max-minutes 500`
+Builds the bundle if missing, scores positions until the time budget, pushes progress to GitHub, assembles when complete.
+Use Save & Run All (Commit) so it runs without the browser; each commit is one session of progress.
