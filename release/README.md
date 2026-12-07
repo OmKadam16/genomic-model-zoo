@@ -24,7 +24,7 @@ On 88 locked held-out variants (33 loss of function, 55 not; whole 20-residue bl
 
 | model | AUROC | 95% CI |
 |---|---|---|
-| this model | 0.862 | 0.778-0.934 |
+| this model | 0.862 (re-checked from the final table: 0.8617) | 0.778-0.934 |
 | AlphaMissense | 0.844 | 0.751-0.919 |
 | ESM-2 650M head | 0.770 | 0.664-0.864 |
 
@@ -35,11 +35,11 @@ in-sample scores. Loss of function means peak current <= 50% of wild type; gain 
 ## Files
 - `scn5a_scores.csv`: all variants (`variant`, `lof_score`, `fraction_normal_current`)
 - `bundle.json`: the exported model (folded ESM heads, stacker, percentile references, calibration)
-- `zoo-engine`: Rust engine (lookup, variant parsing, and ESM-2/ESM-1v inference in pure Rust)
+- Rust engine (lookup, variant parsing, ESM-2/ESM-1v inference in pure Rust): build from the code repo with `cd engine && cargo build --release`
 
 ## Use it
 ```bash
-zoo-engine scn5a --table scn5a_scores.csv --variants R1193Q,p.Arg1193Gln   # add --mane for MANE numbering
+./engine/target/release/zoo-engine scn5a --table scn5a_scores.csv --variants R1193Q,p.Arg1193Gln   # add --mane for MANE numbering
 ```
 or just read the CSV.
 
