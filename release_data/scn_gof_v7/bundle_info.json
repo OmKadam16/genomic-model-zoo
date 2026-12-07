@@ -1,0 +1,51 @@
+{
+  "model_id": "scn_gof_v7",
+  "embed_seconds": {
+    "esm650": 160.7,
+    "esm1v": 281.9,
+    "esm3b": 565.8
+  },
+  "heads": {
+    "esm650": {
+      "setting": [
+        32,
+        0.1
+      ],
+      "train_cv_spearman": 0.4768,
+      "fold_err": 1.5543122344752192e-15
+    },
+    "esm3b": {
+      "setting": [
+        64,
+        0.1
+      ],
+      "train_cv_spearman": 0.4589,
+      "fold_err": 6.661338147750939e-16
+    },
+    "cons": {
+      "alpha": 100.0,
+      "train_cv_spearman": 0.1078
+    },
+    "struct": {
+      "alpha": 100.0,
+      "train_cv_spearman": 0.361
+    },
+    "gnomad": {
+      "alpha": 100.0,
+      "train_cv_spearman": 0.2672
+    },
+    "tab_gbm": {
+      "train_cv_spearman": 0.4636
+    },
+    "nbr": {
+      "train_cv_spearman": 0.1722
+    }
+  },
+  "gnomad": {
+    "variants": 2274,
+    "dropped_wt_mismatch": 6
+  },
+  "release_vs_v7_max_abs_diff": 7.216449660063518e-16,
+  "in_training": 385,
+  "total_seconds": 1082.8
+}
