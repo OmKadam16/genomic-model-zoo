@@ -3,7 +3,7 @@
 **Research use only. Not for clinical decisions.**
 
 Scores for every missense variant of **SCN5A** (Nav1.5, the cardiac sodium channel): 38,304 variants, each with a
-`lof_score` and an estimate of how much sodium current is left (`fraction_normal_current`).
+`lof_score` (a ranking score, not a probability) and a compressed, rank-preserving estimate of how much sodium current is left (`fraction_normal_current`; not a probability of pathogenicity and not clinically calibrated). Research predictions only, not clinical interpretations.
 
 ## Speed is the point
 Any variant, about **15 milliseconds**. The score already blends nine ingredients (ESM-2 650M and 3B, five ESM-1v models,
@@ -30,7 +30,8 @@ Test set: 88 locked held-out variants (33 loss of function, 55 not) from whole p
 This is a statistical tie with AlphaMissense, and it **missed our pre-registered 0.90 bar**. Gain of function is not modelled.
 
 ## Files
-- `scn5a_scores.csv`: `variant`, `lof_score`, `fraction_normal_current` for all 38,304 variants
+- `scn5a_scores.csv`: `variant`, `lof_score`, `fraction_normal_current` for all 38,304 variants (unchanged v7 release)
+- `scn5a_scores_annotated.csv`: the same scores plus `in_training` (385 variants the model was fitted on, so their scores are in-sample) and `in_locked_holdout`
 - `bundle.json`: the exported model; `scn5a_seq.txt`: the protein sequence
 
 ```python

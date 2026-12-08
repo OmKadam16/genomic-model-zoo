@@ -1,12 +1,13 @@
 # SCN5A loss-of-function scores (model scn_gof_v7) — model card
 
-**Research use only. Not a clinical tool.**
+**Research predictions only. Not a clinical tool and not a clinical interpretation.**
 
 ## What it is
 A stack of nine scores for every SCN5A (Nav1.5, UniProt Q14524) missense variant (38,304 = 2,016 positions x 19):
 ESM-2 650M and 3B ridge heads, ESM-1v (5 models), AlphaMissense, paralog conservation, AlphaFold structure,
 gnomAD v4.1, a 3D-neighbour score and a small boosted-tree head. Output: `lof_score` (higher = more likely loss of
-function) and `fraction_normal_current` (calibrated estimate of peak sodium current vs wild type).
+function; a ranking score, not a probability) and `fraction_normal_current` (a compressed, rank-preserving estimate of peak
+sodium current vs wild type; not a probability of pathogenicity and not clinically calibrated).
 
 ## How well it works (honest)
 Tested once on 88 locked variants whose 20-residue blocks were never seen in training (33 loss of function, 55 not):
@@ -27,7 +28,8 @@ and is callable by Claude through the MCP server (`mcp_server/scn5a_server.py`).
 the ESM features itself (`zoo-engine esm`), matching PyTorch to ~1e-7 on test models.
 
 ## Limits
-- Variants that were in the training set have in-sample scores (optimistic).
+- Variants that were in the training set have in-sample scores (optimistic); `release/scn5a_scores_annotated.csv` flags them (`in_training`).
+- The model's own call at <= 50% normal current found only 7 of 33 held-out loss-of-function variants (21% sensitivity, 100% specificity); the tools now report evidence categories, not a yes/no call. See `remediation/`.
 - Loss of function is defined as peak current <= 50% of wild type; gain of function is not modelled.
 - Not validated in other genes, other assays, or against clinical outcomes.
 - MANE numbering differs from UniProt by one at positions >= 1077; use `--mane` when your numbering is MANE.

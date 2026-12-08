@@ -102,7 +102,7 @@ a{color:var(--acc)}
   <div class="stack">
     <div class="card"><h2><span>Results</span><span><button class="tb" id="csv">&#8681; CSV</button> <button class="tb" id="share">&#128279; Copy link</button></span></h2><div id="out"><div class="empty">Enter variants above.</div></div></div>
     <div class="card"><h2><span>Selected variant</span></h2><div id="detail"><div class="empty">Pick a result.</div></div></div>
-    <div class="note"><b>Research use only, not for clinical decisions.</b> On 88 locked held-out SCN5A variants this model scored AUROC 0.862 (95% CI 0.78&ndash;0.93) vs 0.844 for AlphaMissense: a statistical tie, not a proven improvement. Normal current is a calibrated estimate of peak sodium current relative to wild type. The 385 variants used for training have optimistic scores. Gain of function is not modelled.</div>
+    <div class="note"><b>Research predictions only. Not a clinical interpretation, not for diagnosis, and not evidence that a variant is pathogenic or benign.</b> On 88 locked held-out SCN5A variants this model scored AUROC 0.862 (95% CI 0.78&ndash;0.93) vs 0.844 for AlphaMissense: a statistical tie, not a proven improvement. The LoF score is a ranking score, not a probability. The percentage in each circle is a compressed, rank-preserving estimate of peak sodium current relative to wild type; it is not a probability of pathogenicity or a clinically calibrated measurement, and it over-states current in the middle of its range. The red badge is high-specificity but low-sensitivity: it caught only 7 of the 33 loss-of-function variants in the held-out set, so a grey badge does not mean a variant is tolerated. Variants marked as used in training have in-sample scores. Gain of function is not modelled.</div>
   </div>
   <div class="vsticky">
     <div class="card">
@@ -134,7 +134,7 @@ a{color:var(--acc)}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"></script>
 <script>
-const TABLE_URL="https://huggingface.co/OmKadam16/scn5a-lof-v7/resolve/main/scn5a_scores.csv";
+const TABLE_URL="https://huggingface.co/OmKadam16/scn5a-lof-v7/resolve/main/scn5a_scores_annotated.csv"; // same v7 scores + in_training flag (upload this file to the model repo before deploying this page)
 const PDB_URL="https://alphafold.ebi.ac.uk/files/AF-Q14524-F1-model_v6.pdb";
 const SHARE_BASE="https://omkadam16-scn5a-lof-scores.static.hf.space/";
 const MANE_GAP=1077,AA="ACDEFGHIKLMNPQRSTVWY",FILTER=[372,898,1419,1711],LEN=2016;
@@ -152,10 +152,10 @@ function parse(text,mane){
   return one(m[1])+pos+one(m[3]);
 }
 function parseCsv(text){
-  const lines=text.trim().split("\n"),h=lines[0].split(","),iv=h.indexOf("variant"),il=h.indexOf("lof_score"),ifr=h.indexOf("fraction_normal_current");
+  const lines=text.trim().split("\n"),h=lines[0].split(","),iv=h.indexOf("variant"),il=h.indexOf("lof_score"),ifr=h.indexOf("fraction_normal_current"),itr=h.indexOf("in_training");
   const t=new Map(),pos=new Map(),all=[];
   for(let i=1;i<lines.length;i++){
-    const f=lines[i].split(","),k=f[iv],e={lof:parseFloat(f[il]),frac:parseFloat(f[ifr])};
+    const f=lines[i].split(","),k=f[iv],e={lof:parseFloat(f[il]),frac:parseFloat(f[ifr]),intr:itr>=0?(f[itr]||"").trim().toLowerCase()==="true":null};
     t.set(k,e);all.push(e.lof);const p=parseInt(k.slice(1,-1),10);
     if(!pos.has(p))pos.set(p,{wt:k[0],alts:{},sum:0,n:0});
     const q=pos.get(p);q.alts[k[k.length-1]]=e;q.sum+=e.lof;q.n++;
@@ -167,7 +167,7 @@ function pctOf(D,v){let lo=0,hi=D.all.length;while(lo<hi){const m=(lo+hi)>>1;if(
 function makeRow(D,q,key){
   const r=D.t.get(key);
   if(!r)return{query:q,variant:key,err:true,call:"not an SCN5A missense variant in the table (does the wild-type residue match?)"};
-  return{query:q,variant:key,pos:parseInt(key.slice(1,-1),10),wt:key[0],alt:key[key.length-1],lof:r.lof,frac:r.frac,lofcall:r.frac<=0.5,pct:pctOf(D,r.lof)};
+  return{query:q,variant:key,pos:parseInt(key.slice(1,-1),10),wt:key[0],alt:key[key.length-1],lof:r.lof,frac:r.frac,cat:r.frac<=0.5?"strong":(r.frac<=0.8?"borderline":"none"),intr:r.intr,pct:pctOf(D,r.lof)};
 }
 function score(D,text,mane){
   return text.split(/[,\n;]+/).filter(q=>q.trim()).map(q=>{
@@ -179,6 +179,7 @@ function ramp(f){f=Math.max(0,Math.min(1,f));const a=[240,82,79],m=[251,191,36],
 function heat(v,lo,hi){let t=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));const a=[56,120,214],m=[225,232,242],b=[240,82,79];const [x,y,u]=t<.5?[a,m,t/.5]:[m,b,(t-.5)/.5];const c=x.map((s,i)=>Math.round(s+(y[i]-s)*u));return (c[0]<<16)|(c[1]<<8)|c[2];}
 function gauge(f){const c=2*Math.PI*26,d=c*Math.max(0,Math.min(1,f));return '<svg class="g" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="gb"/><circle cx="32" cy="32" r="26" class="gf" stroke="'+ramp(f)+'" stroke-dasharray="'+d+' '+c+'" transform="rotate(-90 32 32)"/><text x="32" y="37.5" text-anchor="middle">'+Math.round(f*100)+'%</text></svg>';}
 
+const CAT={strong:{label:"strong reduced-current signal",code:"strong_reduced_current_signal",color:"var(--red)"},borderline:{label:"uncertain / borderline",code:"borderline_uncertain",color:"#f0b429"},none:{label:"no strong signal (not evidence of normal)",code:"no_signal_detected",color:"#8a97a8"}};
 let D=null,viewer=null,sel=null,rows=[],posMean=new Map(),heatRange=[0,1],spinning=false;
 
 function renderResults(){
@@ -186,8 +187,8 @@ function renderResults(){
   if(!rows.length){el.innerHTML='<div class="empty">Enter variants above.</div>';return;}
   el.innerHTML=rows.map((r,i)=>{
     if(r.err)return '<div class="vc err" style="animation-delay:'+i*40+'ms">&#9888; '+esc(r.query)+': '+esc(r.call)+'</div>';
-    const bc=r.lofcall?"var(--red)":"var(--grn)";
-    return '<div class="vc'+(i===sel?" sel":"")+'" data-i="'+i+'" style="animation-delay:'+i*40+'ms">'+gauge(r.frac)+'<div><div><span class="vn">'+r.variant+'</span><span class="badge" style="background:'+bc+'">'+(r.lofcall?"likely loss of function":"likely tolerated")+'</span></div><div class="sub">LoF score '+r.lof.toFixed(3)+' &middot; more loss-of-function-like than '+Math.round(r.pct*100)+'% of all SCN5A missense variants</div></div></div>';
+    const bc=CAT[r.cat].color;
+    return '<div class="vc'+(i===sel?" sel":"")+'" data-i="'+i+'" style="animation-delay:'+i*40+'ms">'+gauge(r.frac)+'<div><div><span class="vn">'+r.variant+'</span><span class="badge" style="background:'+bc+'">'+CAT[r.cat].label+'</span></div><div class="sub">LoF score '+r.lof.toFixed(3)+' &middot; more loss-of-function-like than '+Math.round(r.pct*100)+'% of all SCN5A missense variants'+(r.intr===true?' &middot; <b>used in training: score is in-sample</b>':'')+'</div></div></div>';
   }).join("");
   el.querySelectorAll(".vc[data-i]").forEach(c=>c.onclick=()=>select(+c.dataset.i));
 }
@@ -292,7 +293,7 @@ $("reset").onclick=()=>{if(viewer){viewer.zoomTo();viewer.render();}};
 $("focus").onclick=()=>focusVar(500);
 $("csv").onclick=()=>{
   const ok=rows.filter(r=>!r.err);if(!ok.length)return;
-  const txt="variant,lof_score,fraction_normal_current,call\n"+ok.map(r=>[r.variant,r.lof.toFixed(4),r.frac.toFixed(4),r.lofcall?"likely_LoF":"likely_tolerated"].join(",")).join("\n")+"\n";
+  const txt="variant,lof_score,lof_percentile,fraction_normal_current,evidence_category,in_training\n"+ok.map(r=>[r.variant,r.lof.toFixed(4),r.pct.toFixed(4),r.frac.toFixed(4),CAT[r.cat].code,r.intr===null?"":r.intr].join(",")).join("\n")+"\n";
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));a.download="scn5a_scores.csv";document.body.appendChild(a);a.click();a.remove();
 };
 $("share").onclick=()=>{
