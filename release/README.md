@@ -19,7 +19,16 @@ pipeline_tag: other
 Scores for all 38,304 missense variants of SCN5A (Nav1.5, UniProt Q14524): `lof_score` (higher = more likely loss of
 function) and `fraction_normal_current` (calibrated estimate of peak sodium current vs wild type).
 
+## Speed is the point
+Any variant in about 15 ms (Rust lookup of a score that blends nine ingredients, including ESM-2 650M/3B and five ESM-1v models).
+Running ESM-2 650M yourself on CPU took about 33 s per variant in our test, ESM-1v about 5 s. AlphaMissense is also a precomputed
+table, so its lookup is equally quick: the gain is against running the language models yourself.
+
+![Speed](https://raw.githubusercontent.com/OmKadam16/genomic-model-zoo/main/kaggle_pkg/figures/speed.png)
+
 ## Honest performance
+![Accuracy](https://raw.githubusercontent.com/OmKadam16/genomic-model-zoo/main/kaggle_pkg/figures/accuracy.png)
+
 On 88 locked held-out variants (33 loss of function, 55 not; whole 20-residue blocks never seen in training):
 
 | model | AUROC | 95% CI |
