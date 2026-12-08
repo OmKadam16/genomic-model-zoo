@@ -110,17 +110,28 @@ fn main() -> Result<()> {
             let m = zoo_engine::esm::Esm::load(&model_dir)?;
             let t = Instant::now();
             let mut res = serde_json::Map::new();
+            // group by position so each position's shared forward pass runs once
+            let mut by_pos: std::collections::BTreeMap<usize, Vec<(String, char)>> = Default::default();
             for v in variants.split(',').map(str::trim).filter(|v| !v.is_empty()) {
                 let (alt, pos) = (v.chars().last().unwrap(), v[1..v.len() - 1].parse::<usize>()?);
                 if seq.chars().nth(pos - 1) != v.chars().next() {
                     bail!("{v}: wild-type residue does not match the sequence");
                 }
-                let val = if mode == "llr" {
-                    serde_json::json!(zoo_engine::esm::masked_marginal_llr(&m, &seq, pos, alt, window)?)
+                by_pos.entry(pos).or_default().push((v.to_string(), alt));
+            }
+            for (pos, items) in &by_pos {
+                let alts: Vec<char> = items.iter().map(|(_, a)| *a).collect();
+                if mode == "llr" {
+                    let vals = zoo_engine::esm::position_llr(&m, &seq, *pos, &alts, window)?;
+                    for ((name, _), x) in items.iter().zip(vals) {
+                        res.insert(name.clone(), serde_json::json!(x));
+                    }
                 } else {
-                    serde_json::json!(zoo_engine::esm::variant_features(&m, &seq, pos, alt, window, context)?)
-                };
-                res.insert(v.to_string(), val);
+                    let vals = zoo_engine::esm::position_features(&m, &seq, *pos, &alts, window, context)?;
+                    for ((name, _), x) in items.iter().zip(vals) {
+                        res.insert(name.clone(), serde_json::json!(x));
+                    }
+                }
             }
             fs::write(&out, serde_json::to_string(&res)?)?;
             eprintln!("{} variants in {:.1}s ({mode})", res.len(), t.elapsed().as_secs_f64());

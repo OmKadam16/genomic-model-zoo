@@ -256,8 +256,9 @@ fn rows(t: &Tensor) -> Result<Vec<Vec<f32>>> {
     Ok(t.to_vec2::<f32>()?)
 }
 
-/// `esm_block` for one variant (1-based `pos`, alt residue). Returns 3 * hidden floats.
-pub fn variant_features(m: &Esm, seq: &str, pos: usize, alt: char, window: usize, context: usize) -> Result<Vec<f32>> {
+/// `esm_block` for several alt residues at one position: the unchanged window is run once and reused.
+/// Returns 3 * hidden floats per alt, in the order given.
+pub fn position_features(m: &Esm, seq: &str, pos: usize, alts: &[char], window: usize, context: usize) -> Result<Vec<Vec<f32>>> {
     let s: Vec<char> = seq.chars().collect();
     let i = pos - 1;
     if i >= s.len() {
@@ -266,26 +267,40 @@ pub fn variant_features(m: &Esm, seq: &str, pos: usize, alt: char, window: usize
     let start = window_start(s.len(), i, window);
     let end = (start + window).min(s.len());
     let wt: String = s[start..end].iter().collect();
-    let mut mt = s.clone();
-    mt[i] = alt;
-    let mt: String = mt[start..end].iter().collect();
     let hw = rows(&m.hidden(&encode(&wt))?)?;
-    let hm = rows(&m.hidden(&encode(&mt))?)?;
-    let (hw, hm) = (&hw[1..hw.len() - 1], &hm[1..hm.len() - 1]); // drop <cls>/<eos>
+    let hw = &hw[1..hw.len() - 1]; // drop <cls>/<eos>
     let j = i - start;
     let (lo, hi) = (j.saturating_sub(context), (j + context + 1).min(hw.len()));
     let d = hw[0].len();
-    let mut out = Vec::with_capacity(3 * d);
-    out.extend((0..d).map(|c| hm[j][c] - hw[j][c]));
-    out.extend_from_slice(&hm[j]);
-    out.extend((0..d).map(|c| (lo..hi).map(|r| hm[r][c] - hw[r][c]).sum::<f32>() / (hi - lo) as f32));
-    Ok(out)
+    let mut res = Vec::with_capacity(alts.len());
+    for &alt in alts {
+        let mut mt = s.clone();
+        mt[i] = alt;
+        let mt: String = mt[start..end].iter().collect();
+        let hm = rows(&m.hidden(&encode(&mt))?)?;
+        let hm = &hm[1..hm.len() - 1];
+        let mut out = Vec::with_capacity(3 * d);
+        out.extend((0..d).map(|c| hm[j][c] - hw[j][c]));
+        out.extend_from_slice(&hm[j]);
+        out.extend((0..d).map(|c| (lo..hi).map(|r| hm[r][c] - hw[r][c]).sum::<f32>() / (hi - lo) as f32));
+        res.push(out);
+    }
+    Ok(res)
 }
 
-/// ESM-1v masked-marginal LLR for one variant: log p(alt) - log p(wt) with the position masked.
-pub fn masked_marginal_llr(m: &Esm, seq: &str, pos: usize, alt: char, window: usize) -> Result<f32> {
+/// `esm_block` for one variant (1-based `pos`, alt residue). Returns 3 * hidden floats.
+pub fn variant_features(m: &Esm, seq: &str, pos: usize, alt: char, window: usize, context: usize) -> Result<Vec<f32>> {
+    Ok(position_features(m, seq, pos, &[alt], window, context)?.remove(0))
+}
+
+/// ESM-1v masked-marginal LLR for several alts at one position. The masked input does not depend on the alt,
+/// so one forward pass serves all of them.
+pub fn position_llr(m: &Esm, seq: &str, pos: usize, alts: &[char], window: usize) -> Result<Vec<f32>> {
     let s: Vec<char> = seq.chars().collect();
     let i = pos - 1;
+    if i >= s.len() {
+        bail!("position {pos} beyond the sequence ({})", s.len());
+    }
     let start = window_start(s.len(), i, window);
     let end = (start + window).min(s.len());
     let mut ids = encode(&s[start..end].iter().collect::<String>());
@@ -293,5 +308,10 @@ pub fn masked_marginal_llr(m: &Esm, seq: &str, pos: usize, alt: char, window: us
     let wt = ids[row];
     ids[row] = m.cfg.mask_token_id;
     let lp = m.log_probs_at(&ids, row)?;
-    Ok(lp[token_id(alt) as usize] - lp[wt as usize])
+    Ok(alts.iter().map(|&a| lp[token_id(a) as usize] - lp[wt as usize]).collect())
+}
+
+/// ESM-1v masked-marginal LLR for one variant: log p(alt) - log p(wt) with the position masked.
+pub fn masked_marginal_llr(m: &Esm, seq: &str, pos: usize, alt: char, window: usize) -> Result<f32> {
+    Ok(position_llr(m, seq, pos, &[alt], window)?[0])
 }

@@ -3,7 +3,7 @@ import sys, json, subprocess, tempfile, os, torch, numpy as np
 from transformers import AutoTokenizer, EsmForMaskedLM, EsmTokenizer
 d, eng = sys.argv[1], sys.argv[2]
 seq = "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVV"
-variants = ["K2R", "A4V", "Q9E", "V70D"]
+variants = ["K2R", "A4V", "K2A", "Q9E", "A4D", "V70D"]
 m = EsmForMaskedLM.from_pretrained(d).eval()
 vocab = "<cls> <pad> <eos> <unk> L A G V S E R T I D P K Q N F Y M H W C X B U Z O . - <null_1> <mask>".split()
 tid = {t: i for i, t in enumerate(vocab)}
