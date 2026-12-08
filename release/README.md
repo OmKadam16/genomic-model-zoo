@@ -49,7 +49,11 @@ MCP-compatible agent can score variants directly:
 ```bash
 ZOO_ENGINE=zoo-engine ZOO_TABLE=scn5a_scores.csv python mcp_server/scn5a_server.py
 ```
-Tools: `score_scn5a_variants`, `scn5a_model_info`. Answers always carry the caveats above.
+Tools: `score_scn5a_variants` (table lookup, the normal route), `scn5a_model_info`, and an optional `live_esm_components`.
+The live tool recomputes only the two ESM ingredients of the score in pure Rust (ESM-2 650M head and ESM-1v LLR), not the final
+score; it needs exported model folders (`scripts/export_esm_safetensors.py`) and is slow on CPU. On real weights the Rust engine
+matched the stored scores to 0.0011 (ESM-2 650M head) and 0.019 (ESM-1v LLR), within the half-precision noise of the GPU run.
+Answers always carry the caveats above.
 
 ## Code and reproduction
 https://github.com/OmKadam16/genomic-model-zoo (`python -m zoo.jobs.release_v7`). Training data: Kroncke 2020 and

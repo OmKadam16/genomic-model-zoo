@@ -26,3 +26,11 @@ python scripts/parity_real.py esm1v_1  engine/target/release/zoo-engine
 python scripts/parity_real.py esm3b    engine/target/release/zoo-engine --alts 1 --positions 372   # slow on CPU
 ```
 Pass = `WORST` below tolerance on each. The stored numbers came from fp16 on a GPU, so small noise is expected.
+
+## Live MCP tool demo (CPU, after the Rust build above)
+```
+pip install -q mcp
+python scripts/export_esm_safetensors.py /kaggle/working/esm --only esm650,esm1v_1
+ZOO_ENGINE=engine/target/release/zoo-engine ZOO_ESM650_DIR=/kaggle/working/esm/esm650 ZOO_ESM1V_DIRS=/kaggle/working/esm/esm1v_1 \
+python -c "import sys; sys.path.insert(0,'mcp_server'); import scn5a_server as s; print(s.live_esm_components(['R1193Q','R1193A','D372N']))"
+```
