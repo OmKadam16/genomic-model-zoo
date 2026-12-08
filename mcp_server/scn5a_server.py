@@ -1,6 +1,6 @@
 """MCP server: SCN5A missense loss-of-function scores for Claude (research use only).
 
-Looks variants up through the Rust engine (`zoo-engine scn5a`) in the release table. Run:
+Looks variants up (research use only) through the Rust engine (`zoo-engine scn5a`) in the release table. Run:
   ZOO_ENGINE=engine/target/release/zoo-engine ZOO_TABLE=release/scn5a_scores.csv python mcp_server/scn5a_server.py
 """
 from __future__ import annotations
@@ -19,14 +19,42 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = Path(os.environ.get("ZOO_ENGINE", ROOT / "engine/target/release/zoo-engine"))
-TABLE = Path(os.environ.get("ZOO_TABLE", ROOT / "release/scn5a_scores.csv"))
+_ANNOTATED = ROOT / "release/scn5a_scores_annotated.csv"  # same v7 scores + in_training / in_locked_holdout flags
+TABLE = Path(os.environ.get("ZOO_TABLE", _ANNOTATED if _ANNOTATED.exists() else ROOT / "release/scn5a_scores.csv"))
 
 CAVEATS = (
-    "Research use only, not for clinical decisions. On 88 locked held-out SCN5A variants this model had AUROC 0.862 "
-    "(95% CI 0.78-0.93) versus 0.844 for AlphaMissense: a statistical tie, not a proven improvement. "
-    "'fraction_normal_current' is a calibrated estimate of peak sodium current relative to wild type (from Kroncke 2020 "
-    "data); lof_score is higher for more likely loss of function. Variants used in training have in-sample scores."
+    "Research prediction only. Not a clinical interpretation, not a diagnosis, and not evidence for classifying a variant as "
+    "pathogenic or benign. On 88 locked held-out SCN5A variants this model had AUROC 0.862 (95% CI 0.78-0.93) versus 0.844 "
+    "for AlphaMissense: a statistical tie, not a proven improvement. lof_score is a ranking score (higher = more "
+    "loss-of-function-like); it is not a probability. lof_percentile is its rank among all 38,304 SCN5A missense variants. "
+    "fraction_normal_current is a compressed, rank-preserving estimate of peak sodium current relative to wild type: it is "
+    "not a probability of pathogenicity, not a clinically calibrated measurement, and it over-states current in the middle "
+    "of its range. Variants with in_training=true were used to fit the model, so their scores are in-sample."
 )
+
+# Evidence categories. Edges are on fraction_normal_current. 0.5 is the original v7 cut; 0.8 was added in the post-audit
+# remediation after reading the audit's reliability table, so the numbers below are descriptive, not validated.
+STRONG_MAX, BORDERLINE_MAX = 0.5, 0.8
+CATEGORY_TEXT = {
+    "strong_reduced_current_signal": (
+        "Strongest reduced-current signal this model gives. High specificity but low sensitivity: on the 88 held-out variants "
+        "7 of 7 variants in this category were loss of function (0 of 55 non-LoF variants), yet only 7 of 33 LoF variants "
+        "(21%) reached it. Research hypothesis only."),
+    "borderline_uncertain": (
+        "Uncertain / borderline. On the 88 held-out variants 18 of 28 in this range were loss of function (64%). The score "
+        "cannot separate tolerated from damaging variants here."),
+    "no_signal_detected": (
+        "No strong reduced-current signal. This is not evidence of normal function: 8 of 53 held-out variants in this range "
+        "were still loss of function (15%), and 26 of the 33 LoF variants fell outside the strong category."),
+}
+
+
+def evidence_category(fraction: float) -> str:
+    if fraction <= STRONG_MAX:
+        return "strong_reduced_current_signal"
+    return "borderline_uncertain" if fraction <= BORDERLINE_MAX else "no_signal_detected"
+
+
 BUNDLE = Path(os.environ.get("ZOO_BUNDLE", ROOT / "release/bundle.json"))
 SEQ = Path(os.environ.get("ZOO_SEQ", ROOT / "release/scn5a_seq.txt"))
 # Optional live path: safetensors dirs made by scripts/export_esm_safetensors.py (CPU is slow: about 30 s per position).
@@ -34,27 +62,54 @@ ESM650_DIR = os.environ.get("ZOO_ESM650_DIR", "")
 ESM1V_DIRS = [d for d in os.environ.get("ZOO_ESM1V_DIRS", "").split(",") if d]
 THREE = {"Ala": "A", "Arg": "R", "Asn": "N", "Asp": "D", "Cys": "C", "Gln": "Q", "Glu": "E", "Gly": "G", "His": "H", "Ile": "I",
          "Leu": "L", "Lys": "K", "Met": "M", "Phe": "F", "Pro": "P", "Ser": "S", "Thr": "T", "Trp": "W", "Tyr": "Y", "Val": "V"}
-LINE = re.compile(r"^(?P<q>.*?)\t(?P<key>\S+)\tlof_score=(?P<s>-?[\d.]+)\tfraction_normal_current=(?P<f>[\d.]+)$")
+FIELD = re.compile(r"^(\w+)=(.*)$")
 
 mcp = FastMCP("scn5a-variant-scores")
 
 
+def _parse_line(line: str) -> dict:
+    q = line.split("\t")
+    if len(q) < 3 or q[2].startswith("error:"):
+        return {"variant": q[0], "error": (q[-1] if len(q) > 1 else "unreadable engine output").removeprefix("error: ")}
+    f = {m[1]: m[2] for part in q[2:] if (m := FIELD.match(part))}
+    if "lof_score" not in f or "fraction_normal_current" not in f:
+        return {"variant": q[0], "error": f"unreadable engine output: {line[:120]}"}
+    frac = float(f["fraction_normal_current"])
+    cat = evidence_category(frac)
+    r = {"variant": q[0], "normalised": q[1], "lof_score": float(f["lof_score"]), "fraction_normal_current": frac,
+         "evidence_category": cat, "interpretation": CATEGORY_TEXT[cat], "research_use_only": True}
+    if "lof_percentile" in f:
+        r["lof_percentile"] = float(f["lof_percentile"])
+    for k in ("in_training", "in_locked_holdout"):
+        if k in f:
+            r[k] = f[k] == "true"
+    if r.get("in_training"):
+        r["note"] = "This variant was used to train the model; its score is in-sample and optimistic."
+    return r
+
+
 def lookup(variants: list[str], mane: bool = False) -> list[dict]:
-    cmd = [str(ENGINE), "scn5a", "--table", str(TABLE), "--variants", ",".join(variants)] + (["--mane"] if mane else [])
-    out = subprocess.run(cmd, capture_output=True, text=True)
-    if out.returncode != 0:
-        return [{"variant": v, "error": out.stderr.strip() or "engine failed"} for v in variants]
-    res = []
-    for line in out.stdout.strip().splitlines():
-        m = LINE.match(line)
-        if m:
-            res.append({"variant": m["q"], "normalised": m["key"], "lof_score": float(m["s"]),
-                        "fraction_normal_current": float(m["f"]),
-                        "call": "likely loss of function (<=50% normal current)" if float(m["f"]) <= 0.5 else "likely tolerated"})
+    """One result (or one error) per input, in input order. A bad token never affects the others."""
+    out_rows: list[dict | None] = [None] * len(variants)
+    send: list[tuple[int, str]] = []
+    for i, v in enumerate(variants):
+        t = (v if isinstance(v, str) else "").strip()
+        if not t or "," in t or any(c in t for c in "\n\r\t"):
+            out_rows[i] = {"variant": v, "error": "empty or malformed variant (no commas or whitespace control characters)"}
         else:
-            q = line.split("\t")
-            res.append({"variant": q[0], "error": q[-1]})
-    return res
+            send.append((i, t))
+    if send:
+        cmd = [str(ENGINE), "scn5a", "--table", str(TABLE), "--variants", ",".join(t for _, t in send)] + (["--mane"] if mane else [])
+        out = subprocess.run(cmd, capture_output=True, text=True)
+        lines = out.stdout.strip().splitlines() if out.returncode == 0 else []
+        if out.returncode != 0 or len(lines) != len(send):  # engine-level failure (e.g. missing table): report, do not guess
+            msg = out.stderr.strip() or "engine failed or returned an unexpected number of rows"
+            for i, t in send:
+                out_rows[i] = {"variant": t, "error": msg}
+        else:
+            for (i, _), line in zip(send, lines):
+                out_rows[i] = _parse_line(line)
+    return [r for r in out_rows if r is not None]
 
 
 @mcp.tool()
@@ -62,7 +117,10 @@ def score_scn5a_variants(variants: list[str], mane_numbering: bool = False) -> d
     """Score SCN5A (Nav1.5, UniProt Q14524) missense variants for loss of sodium-channel function.
 
     variants: e.g. ["R1193Q", "p.Arg1193Gln", "SCN5A:p.R1193Q"]. Set mane_numbering=true if positions >= 1077 use the
-    MANE Select transcript (one lower than UniProt). Returns lof_score and estimated fraction of normal peak current."""
+    MANE Select transcript (one lower than UniProt); lowercase input is accepted. Returns, per variant, lof_score (ranking
+    score, not a probability), lof_percentile (rank among all SCN5A missense variants), an evidence_category (strong signal /
+    borderline-uncertain / no strong signal), the compressed fraction_normal_current estimate, and in_training. Invalid
+    variants get their own error entry and do not stop the others. Research use only, not a clinical interpretation."""
     return {"results": lookup(variants, mane_numbering), "caveats": CAVEATS}
 
 
@@ -132,9 +190,13 @@ def live_esm_components(variants: list[str], mane_numbering: bool = False) -> di
 
 @mcp.tool()
 def scn5a_model_info() -> dict:
-    """What this model is, how it was validated, and its limits."""
+    """What this model is, how it was validated, how to read its outputs, and its limits."""
     return {"model": "scn_gof_v7 stack (ESM-2 650M and 3B heads, ESM-1v, AlphaMissense, conservation, structure, gnomAD, "
-                     "3D neighbours, boosted trees)", "coverage": "all 38,304 SCN5A missense variants", "caveats": CAVEATS}
+                     "3D neighbours, boosted trees)", "coverage": "all 38,304 SCN5A missense variants",
+            "evidence_categories": {"strong_reduced_current_signal": f"fraction_normal_current <= {STRONG_MAX}",
+                                    "borderline_uncertain": f"{STRONG_MAX} < fraction_normal_current <= {BORDERLINE_MAX}",
+                                    "no_signal_detected": f"fraction_normal_current > {BORDERLINE_MAX}"},
+            "category_note": CATEGORY_TEXT, "caveats": CAVEATS}
 
 
 if __name__ == "__main__":

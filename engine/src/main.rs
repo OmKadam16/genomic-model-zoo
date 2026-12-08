@@ -144,11 +144,30 @@ fn main() -> Result<()> {
         }
         Cmd::Scn5a { table, variants, mane } => {
             let t = zoo_engine::release::Table::load(&table)?;
+            // One bad token must never stop the batch: each variant gets its own result or error line.
             for v in variants.split(',').map(str::trim).filter(|v| !v.is_empty()) {
-                let pv = zoo_engine::release::parse_variant(v, mane)?;
+                let pv = match zoo_engine::release::parse_variant(v, mane) {
+                    Ok(pv) => pv,
+                    Err(e) => {
+                        println!("{}\t-\terror: {}", v, e);
+                        continue;
+                    }
+                };
                 match t.get(&pv) {
-                    Some(r) => println!("{}\t{}\tlof_score={:.4}\tfraction_normal_current={:.3}", v, pv.key(), r.lof_score, r.fraction_normal_current),
-                    None => println!("{}\t{}\tnot a SCN5A missense variant in the table (wild-type residue mismatch?)", v, pv.key()),
+                    Some(r) => {
+                        let mut line = format!(
+                            "{}\t{}\tlof_score={:.4}\tfraction_normal_current={:.3}\tlof_percentile={:.4}",
+                            v, pv.key(), r.lof_score, r.fraction_normal_current, t.lof_percentile(r.lof_score)
+                        );
+                        if let Some(b) = r.in_training {
+                            line.push_str(&format!("\tin_training={b}"));
+                        }
+                        if let Some(b) = r.in_locked_holdout {
+                            line.push_str(&format!("\tin_locked_holdout={b}"));
+                        }
+                        println!("{line}");
+                    }
+                    None => println!("{}\t{}\terror: not a SCN5A missense variant in the table (wild-type residue mismatch?)", v, pv.key()),
                 }
             }
         }

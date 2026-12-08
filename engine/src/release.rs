@@ -32,7 +32,7 @@ impl Variant {
 
 fn one(s: &str) -> Option<char> {
     if s.len() == 1 {
-        return s.chars().next().filter(|c| c.is_ascii_uppercase());
+        return s.chars().next().filter(|c| c.is_ascii_alphabetic()).map(|c| c.to_ascii_uppercase());
     }
     THREE.iter().find(|(t, _)| t.eq_ignore_ascii_case(s)).map(|(_, c)| *c)
 }
@@ -40,8 +40,9 @@ fn one(s: &str) -> Option<char> {
 /// Accepts `R1193Q`, `p.R1193Q`, `p.Arg1193Gln`, `SCN5A:p.R1193Q`, `SCN5A R1193Q`. `mane` shifts positions >= 1077 by +1.
 pub fn parse_variant(text: &str, mane: bool) -> Result<Variant> {
     let mut s = text.trim();
-    if let Some((_, rest)) = s.rsplit_once("p.") {
-        s = rest;
+    // "p." prefix in any letter case (SCN5A:P.R1193Q, scn5a:p.r1193q)
+    if let Some(i) = s.to_ascii_lowercase().rfind("p.") {
+        s = &s[i + 2..];
     } else if let Some((_, rest)) = s.rsplit_once(' ') {
         s = rest;
     }
@@ -61,33 +62,65 @@ pub fn parse_variant(text: &str, mane: bool) -> Result<Variant> {
 pub struct Row {
     pub lof_score: f64,
     pub fraction_normal_current: f64,
+    /// Present only in the annotated table (`scn5a_scores_annotated.csv`): the variant was one of the training rows.
+    pub in_training: Option<bool>,
+    /// Present only in the annotated table: the variant is one of the 88 locked evaluation variants.
+    pub in_locked_holdout: Option<bool>,
 }
 
-pub struct Table(HashMap<String, Row>);
+pub struct Table {
+    rows: HashMap<String, Row>,
+    sorted_lof: Vec<f64>,
+}
 
 impl Table {
-    /// Load `scn5a_scores.csv` (columns: variant_id, lof_score, fraction_normal_current, variant).
+    /// Load `scn5a_scores.csv` (columns: variant_id, lof_score, fraction_normal_current, variant) or the annotated table,
+    /// which adds the optional columns `in_training` and `in_locked_holdout`. Columns are found by name.
     pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path).with_context(|| path.display().to_string())?;
         let mut lines = text.lines();
         let head: Vec<&str> = lines.next().context("empty table")?.split(',').collect();
-        let col = |n: &str| head.iter().position(|h| *h == n).with_context(|| format!("column {n} missing"));
+        let find = |n: &str| head.iter().position(|h| *h == n);
+        let col = |n: &str| find(n).with_context(|| format!("column {n} missing"));
         let (iv, il, ifr) = (col("variant")?, col("lof_score")?, col("fraction_normal_current")?);
-        let mut m = HashMap::new();
-        for l in lines {
+        let (it, ih) = (find("in_training"), find("in_locked_holdout"));
+        let flag = |f: &[&str], i: Option<usize>| i.and_then(|i| f.get(i)).map(|x| x.eq_ignore_ascii_case("true"));
+        let mut rows = HashMap::new();
+        for (n, l) in lines.enumerate() {
+            if l.trim().is_empty() {
+                continue;
+            }
             let f: Vec<&str> = l.split(',').collect();
-            m.insert(f[iv].to_string(), Row { lof_score: f[il].parse()?, fraction_normal_current: f[ifr].parse()? });
+            if f.len() < head.len() {
+                bail!("table row {} has {} fields, expected {}", n + 2, f.len(), head.len());
+            }
+            rows.insert(
+                f[iv].to_string(),
+                Row {
+                    lof_score: f[il].parse()?,
+                    fraction_normal_current: f[ifr].parse()?,
+                    in_training: flag(&f, it),
+                    in_locked_holdout: flag(&f, ih),
+                },
+            );
         }
-        Ok(Self(m))
+        let mut sorted_lof: Vec<f64> = rows.values().map(|r| r.lof_score).collect();
+        sorted_lof.sort_by(|a, b| a.total_cmp(b));
+        Ok(Self { rows, sorted_lof })
     }
     pub fn len(&self) -> usize {
-        self.0.len()
+        self.rows.len()
     }
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.rows.is_empty()
     }
     pub fn get(&self, v: &Variant) -> Option<&Row> {
-        self.0.get(&v.key())
+        self.rows.get(&v.key())
+    }
+    /// Share of all variants in the table whose lof_score is at or below `score` (1.0 = most loss-of-function-like).
+    /// A rank, not a probability.
+    pub fn lof_percentile(&self, score: f64) -> f64 {
+        self.sorted_lof.partition_point(|&r| r <= score) as f64 / self.sorted_lof.len() as f64
     }
 }
 
@@ -189,5 +222,36 @@ mod tests {
         assert!((pct(&r, 0.0) - 0.0).abs() < 1e-12 && (pct(&r, 9.0) - 1.0).abs() < 1e-12);
         assert!((interp(1.5, &[1.0, 2.0], &[0.0, 1.0]) - 0.5).abs() < 1e-12);
         assert_eq!(interp(-5.0, &[1.0, 2.0], &[0.2, 1.0]), 0.2);
+    }
+
+    #[test]
+    fn accepts_lowercase_and_rejects_bad_tokens_individually() {
+        let want = Variant { wt: 'R', pos: 1193, alt: 'Q' };
+        for t in ["r1193q", "p.r1193q", "SCN5A:P.R1193Q", "scn5a:p.arg1193gln"] {
+            assert_eq!(parse_variant(t, false).unwrap(), want, "{t}");
+        }
+        for bad in ["R1193*", "R1193", "1193Q", "", "R1193Qx9", "Xyz12Abc"] {
+            assert!(parse_variant(bad, false).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn table_reads_optional_flags_and_percentile() {
+        let dir = std::env::temp_dir().join(format!("zoo_tbl_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let old = dir.join("old.csv");
+        std::fs::write(&old, "variant_id,lof_score,fraction_normal_current,variant\nSCN5A:p.A1B,0.0,0.9,A1B\nSCN5A:p.C2D,1.0,0.2,C2D\n").unwrap();
+        let t = Table::load(&old).unwrap();
+        let v = Variant { wt: 'A', pos: 1, alt: 'B' };
+        assert_eq!(t.get(&v).unwrap().in_training, None);
+        assert!((t.lof_percentile(0.0) - 0.5).abs() < 1e-12 && (t.lof_percentile(1.0) - 1.0).abs() < 1e-12);
+        let new = dir.join("new.csv");
+        std::fs::write(&new, "variant_id,lof_score,fraction_normal_current,variant,in_training,in_locked_holdout\nSCN5A:p.A1B,0.0,0.9,A1B,True,False\n").unwrap();
+        let r = Table::load(&new).unwrap();
+        let row = r.get(&v).unwrap();
+        assert_eq!((row.in_training, row.in_locked_holdout), (Some(true), Some(false)));
+        let short = dir.join("short.csv");
+        std::fs::write(&short, "variant_id,lof_score,fraction_normal_current,variant\nSCN5A:p.A1B,0.0\n").unwrap();
+        assert!(Table::load(&short).is_err());
     }
 }
