@@ -1,0 +1,5 @@
+scenario,n_train_kept,n_removed,pct_removed,heldout_variants_with_kept_training_residue_within_12A,heldout_n,median_seq_distance_heldout_to_nearest_kept,min_seq_distance
+S0_v7_pool,385,0,0.0,64,88,12.0,1
+S1_seq10,292,93,24.2,51,88,36.0,11
+S2_3d12,157,228,59.2,0,88,28.5,8
+S3_seq10_3d12,143,242,62.9,0,88,48.0,12

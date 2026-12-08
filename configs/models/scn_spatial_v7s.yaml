@@ -1,0 +1,42 @@
+# EXPERIMENTAL remediation config (post-audit). Does NOT replace or modify scn_gof_v7. See remediation/STRUCTURAL_VALIDATION_PLAN.md.
+# Same recipe and hyperparameter grids as scn_gof_v7 (nothing is tuned on the evaluation set); only the training pool changes.
+model_id: scn_spatial_v7s
+job: spatial
+# Evaluation file. As written this is the v7 88-variant holdout, which has been used for v6/v7 decisions, so results are
+# EXPLORATORY. For a confirmatory run point this at a NEW file (different sha256, no overlap with v7 training or the 88) and
+# fill `preregistered` with the date and git commit at which this config was frozen.
+holdout:
+  path: data/external/scn5a_holdout_009.csv
+  sha256: 985e95d6fc24ca5c5b47a1f9129b23f9fdb7af25413240371d402d233cedfd98
+preregistered: null
+region: blocks            # held-out region = every residue of every held-out 20-residue block ('positions' = only variant positions)
+scenarios:                # buffers applied to the v7 training pool (385 rows); S0 reproduces v7's pool
+  S0_v7_pool:        {seq_buffer: 0,  angstrom: 0}
+  S1_seq10:          {seq_buffer: 10, angstrom: 0}
+  S2_3d12:           {seq_buffer: 0,  angstrom: 12}
+  S3_seq10_3d12:     {seq_buffer: 10, angstrom: 12}
+universe_scenario: S0_v7_pool   # features are computed once on this (largest) pool and sliced for the others
+protein_models:
+  esm650: facebook/esm2_t33_650M_UR50D
+  esm3b: facebook/esm2_t36_3B_UR50D
+esm1v_models:
+  - facebook/esm1v_t33_650M_UR90S_1
+  - facebook/esm1v_t33_650M_UR90S_2
+  - facebook/esm1v_t33_650M_UR90S_3
+  - facebook/esm1v_t33_650M_UR90S_4
+  - facebook/esm1v_t33_650M_UR90S_5
+esm650_features: [esm650]
+pca_grid: [8, 16, 32, 64]
+set_groups:
+  with_am:
+    esm650: [esm650]
+    alphamissense: [am]
+    stack_with_am: [esm650, am, esm1v, esm3b, cons, struct, gnomad, nbr, tab_gbm]   # = v7 primary recipe
+  without_am:
+    esm650: [esm650]
+    stack_without_am: [esm650, esm1v, esm3b, cons, struct, gnomad, nbr, tab_gbm]    # AlphaMissense removed (tab_gbm never used AM)
+primary:
+  with_am: stack_with_am
+  without_am: stack_without_am
+references: [esm650, alphamissense]
+gate_cv: {min_test_pathogenic: 30, min_test_benign: 50, min_auroc: 0.90, must_beat: [esm650_model], must_beat_significant: false}

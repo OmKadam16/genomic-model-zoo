@@ -1,0 +1,49 @@
+{
+  "evidence_class": "EXPLORATORY: re-uses the v7 88-variant holdout (used for v6/v7 decisions); NOT independent validation",
+  "region": "blocks",
+  "n_train_v7": 385,
+  "n_eval": 88,
+  "scenarios": [
+    {
+      "scenario": "S0_v7_pool",
+      "n_train_kept": 385,
+      "n_removed": 0,
+      "pct_removed": 0.0,
+      "heldout_variants_with_kept_training_residue_within_12A": 64,
+      "heldout_n": 88,
+      "median_seq_distance_heldout_to_nearest_kept": 12.0,
+      "min_seq_distance": 1
+    },
+    {
+      "scenario": "S1_seq10",
+      "n_train_kept": 292,
+      "n_removed": 93,
+      "pct_removed": 24.2,
+      "heldout_variants_with_kept_training_residue_within_12A": 51,
+      "heldout_n": 88,
+      "median_seq_distance_heldout_to_nearest_kept": 36.0,
+      "min_seq_distance": 11
+    },
+    {
+      "scenario": "S2_3d12",
+      "n_train_kept": 157,
+      "n_removed": 228,
+      "pct_removed": 59.2,
+      "heldout_variants_with_kept_training_residue_within_12A": 0,
+      "heldout_n": 88,
+      "median_seq_distance_heldout_to_nearest_kept": 28.5,
+      "min_seq_distance": 8
+    },
+    {
+      "scenario": "S3_seq10_3d12",
+      "n_train_kept": 143,
+      "n_removed": 242,
+      "pct_removed": 62.9,
+      "heldout_variants_with_kept_training_residue_within_12A": 0,
+      "heldout_n": 88,
+      "median_seq_distance_heldout_to_nearest_kept": 48.0,
+      "min_seq_distance": 12
+    }
+  ],
+  "heldout_positions": 78
+}
