@@ -43,6 +43,8 @@ in-sample scores. Loss of function means peak current <= 50% of wild type; gain 
 ```
 or just read the CSV.
 
+Interactive explorer with a 3D structure view: https://huggingface.co/spaces/OmKadam16/scn5a-lof-scores
+
 ## Use it with Claude or other agents (MCP server)
 This release also ships an MCP server (`mcp_server/scn5a_server.py` in the code repo) so Claude and any
 MCP-compatible agent can score variants directly:
