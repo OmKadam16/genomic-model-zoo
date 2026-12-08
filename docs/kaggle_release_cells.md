@@ -14,3 +14,15 @@ Setup cell (same as before): clone repo with GITHUB_TOKEN, `pip install -q -e ".
 After the setup cell:  `python scripts/release_step.py --max-minutes 500`
 Builds the bundle if missing, scores positions until the time budget, pushes progress to GitHub, assembles when complete.
 Use Save & Run All (Commit) so it runs without the browser; each commit is one session of progress.
+
+## Rust on real ESM weights (does Rust reproduce the release scores?)
+Setup cell as above, then (CPU is fine; GPU not needed):
+```
+curl -sSf https://sh.rustup.rs | sh -s -- -y && source $HOME/.cargo/env
+cd engine && cargo build --release && cd ..
+pip install -q transformers safetensors
+python scripts/parity_real.py esm650   engine/target/release/zoo-engine
+python scripts/parity_real.py esm1v_1  engine/target/release/zoo-engine
+python scripts/parity_real.py esm3b    engine/target/release/zoo-engine --alts 1 --positions 372   # slow on CPU
+```
+Pass = `WORST` below tolerance on each. The stored numbers came from fp16 on a GPU, so small noise is expected.
