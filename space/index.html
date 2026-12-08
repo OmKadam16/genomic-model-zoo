@@ -2,26 +2,86 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SCN5A loss-of-function scores</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
-textarea{width:100%;height:6rem;font-family:monospace;font-size:1rem;padding:.5rem;box-sizing:border-box}
-button{padding:.6rem 1.2rem;font-size:1rem;background:#1f5fbf;color:#fff;border:0;border-radius:6px;cursor:pointer}
-table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{border-bottom:1px solid #ddd;padding:.4rem;text-align:left;font-size:.95rem}
-.note{background:#fff7e0;border:1px solid #f0d78a;padding:.7rem;border-radius:6px;font-size:.9rem;margin-top:1.2rem}
-#status{color:#666;font-size:.9rem}
+:root{--ink:#14202e;--mut:#5b6b7c;--line:#e3e8ee;--bg:#f5f7fa;--acc:#0f6b8c;--red:#c0392b;--grn:#2e8b57;--amb:#d98e04}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#0b2a3d,#0f6b8c);color:#fff;padding:1.6rem 1.2rem}
+header .in,main{max-width:1180px;margin:0 auto}
+header h1{margin:0 0 .3rem;font-size:1.55rem;letter-spacing:-.01em}
+header p{margin:0;opacity:.85;font-size:.95rem;max-width:760px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem;padding:1.1rem}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem;box-shadow:0 1px 2px rgba(20,32,46,.04)}
+.card h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 .6rem}
+textarea{width:100%;height:5.4rem;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;padding:.6rem;border:1px solid var(--line);border-radius:8px;resize:vertical}
+textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+button.go{padding:.6rem 1.3rem;font-size:.95rem;font-weight:600;background:var(--acc);color:#fff;border:0;border-radius:8px;cursor:pointer}
+button.go:hover{filter:brightness(1.1)}
+.chip{font-size:.8rem;padding:.25rem .6rem;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--mut)}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+#status{color:var(--mut);font-size:.85rem}
+label.small{font-size:.85rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin-top:.4rem}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:left;padding:.4rem}
+td{padding:.55rem .4rem;border-top:1px solid var(--line);font-size:.92rem;vertical-align:middle}
+tr.res{cursor:pointer}tr.res:hover td{background:#f0f6f9}tr.res.sel td{background:#e4f1f6}
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;color:#fff;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:#e9eef3;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-left:.4rem}
+.bar i{display:block;height:100%}
+.strip{display:grid;grid-template-columns:repeat(19,1fr);gap:3px;margin-top:.4rem}
+.strip div{height:34px;border-radius:5px;font-size:.72rem;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+.strip div.me{border-color:#14202e}
+#viewer{width:100%;height:470px;position:relative;border-radius:10px;overflow:hidden;background:#0d1b26}
+.legend{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--mut);margin-top:.5rem;flex-wrap:wrap}
+.grad{height:10px;width:130px;border-radius:5px;background:linear-gradient(90deg,#2b6cb0,#f4f4f4,#c53030)}
+select{font-size:.85rem;padding:.25rem;border:1px solid var(--line);border-radius:6px}
+.note{background:#fff8e6;border:1px solid #f0d78a;padding:.75rem;border-radius:10px;font-size:.85rem;line-height:1.45}
+footer{max-width:1180px;margin:0 auto;padding:0 1.1rem 2rem;font-size:.85rem;color:var(--mut)}
+a{color:var(--acc)}
+.empty{color:var(--mut);font-size:.9rem;padding:.6rem 0}
 </style></head><body>
-<h1>SCN5A (Nav1.5) missense loss-of-function scores</h1>
-<p>Enter variants, one per line or comma-separated: <code>R1193Q</code>, <code>p.Arg1193Gln</code>, <code>SCN5A:p.R1193Q</code>. UniProt Q14524 numbering unless you tick MANE.</p>
-<textarea id="box">R1193Q
+<header><div class="in"><h1>SCN5A (Nav1.5) variant scores</h1>
+<p>Look up any of the 38,304 missense variants of the cardiac sodium channel: estimated loss of function, and where the change sits in the 3D structure.</p></div></header>
+<main>
+<section>
+  <div class="card">
+    <h2>Variants</h2>
+    <textarea id="box" spellcheck="false">R1193Q
 D372N</textarea>
-<p><label><input type="checkbox" id="mane"> Positions are MANE Select numbering (&ge; 1077 are UniProt &minus; 1)</label></p>
-<p><button id="go">Score</button> <span id="status">Loading table...</span></p>
-<div id="out"></div>
-<div class="note"><b>Research use only, not for clinical decisions.</b> On 88 locked held-out SCN5A variants this model had AUROC 0.862 (95% CI 0.78&ndash;0.93) vs 0.844 for AlphaMissense: a statistical tie, not a proven improvement.
-<code>fraction_normal_current</code> is a calibrated estimate of peak sodium current relative to wild type; <code>lof_score</code> is higher for more likely loss of function. The 385 variants used in training have optimistic in-sample scores. Gain of function is not modelled.</div>
-<p><a href="https://huggingface.co/OmKadam16/scn5a-lof-v7">Model and data</a> &middot; <a href="https://github.com/OmKadam16/genomic-model-zoo">Code</a></p>
+    <div class="row">
+      <button class="go" id="go">Score</button>
+      <span class="chip" data-v="R1193Q">R1193Q</span><span class="chip" data-v="D372N">D372N</span><span class="chip" data-v="p.Arg1623Gln">p.Arg1623Gln</span><span class="chip" data-v="E1784K">E1784K</span>
+      <span id="status">Loading table...</span>
+    </div>
+    <div class="row"><label class="small"><input type="checkbox" id="mane"> Positions are MANE Select numbering (&ge; 1077 are UniProt &minus; 1)</label></div>
+  </div>
+  <div class="card" style="margin-top:1.1rem"><h2>Results <span style="text-transform:none;letter-spacing:0;font-weight:400">(click a row to view it in 3D)</span></h2><div id="out"><div class="empty">Enter variants and press Score.</div></div></div>
+  <div class="card" style="margin-top:1.1rem"><h2>All 19 substitutions at this position</h2><div id="profile"><div class="empty">Select a result.</div></div>
+    <div class="legend"><span>estimated current:</span><span style="color:#c0392b">low</span><div class="grad" style="background:linear-gradient(90deg,#c0392b,#e8c547,#2e8b57)"></div><span style="color:#2e8b57">normal</span></div></div>
+  <div class="note" style="margin-top:1.1rem"><b>Research use only, not for clinical decisions.</b> On 88 locked held-out SCN5A variants this model had AUROC 0.862 (95% CI 0.78&ndash;0.93) vs 0.844 for AlphaMissense: a statistical tie, not a proven improvement.
+  <code>fraction normal current</code> is a calibrated estimate of peak sodium current relative to wild type; <code>LoF score</code> is higher for more likely loss of function. The 385 variants used in training have optimistic in-sample scores. Gain of function is not modelled.</div>
+</section>
+<section>
+  <div class="card">
+    <h2>3D structure (AlphaFold model of Q14524)</h2>
+    <div id="viewer"></div>
+    <div class="row">
+      <label class="small">Colour by
+        <select id="mode"><option value="lof">average loss-of-function at each position</option><option value="plddt">AlphaFold confidence (pLDDT)</option></select></label>
+      <label class="small"><input type="checkbox" id="filter" checked> show the selectivity filter (D372, E898, K1419, A1711)</label>
+    </div>
+    <div class="legend" id="lg"></div>
+    <div id="vstat" class="small" style="font-size:.8rem;color:var(--mut);margin-top:.4rem">Loading structure...</div>
+  </div>
+</section>
+</main>
+<footer><a href="https://huggingface.co/OmKadam16/scn5a-lof-v7">Model and data</a> &middot; <a href="https://github.com/OmKadam16/genomic-model-zoo">Code</a> &middot; Structure: AlphaFold DB AF-Q14524 (CC BY 4.0; Jumper et al. 2021, Varadi et al. 2022). Viewer: 3Dmol.js.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"></script>
 <script>
 const TABLE_URL="https://huggingface.co/OmKadam16/scn5a-lof-v7/resolve/main/scn5a_scores.csv";
-const MANE_GAP=1077;
+const PDB_URL="https://alphafold.ebi.ac.uk/files/AF-Q14524-F1-model_v6.pdb";
+const MANE_GAP=1077, AA="ACDEFGHIKLMNPQRSTVWY", FILTER=[372,898,1419,1711];
 const THREE={Ala:"A",Arg:"R",Asn:"N",Asp:"D",Cys:"C",Gln:"Q",Glu:"E",Gly:"G",His:"H",Ile:"I",Leu:"L",Lys:"K",Met:"M",Phe:"F",Pro:"P",Ser:"S",Thr:"T",Trp:"W",Tyr:"Y",Val:"V"};
 function one(s){if(s.length===1&&/^[A-Z]$/.test(s))return s;return THREE[s.charAt(0).toUpperCase()+s.slice(1).toLowerCase()]||null;}
 function parse(text,mane){
@@ -35,28 +95,104 @@ function parse(text,mane){
 }
 function parseCsv(text){
   const lines=text.trim().split("\n"),h=lines[0].split(","),iv=h.indexOf("variant"),il=h.indexOf("lof_score"),ifr=h.indexOf("fraction_normal_current");
-  const t=new Map();for(let i=1;i<lines.length;i++){const f=lines[i].split(",");t.set(f[iv],{lof:parseFloat(f[il]),frac:parseFloat(f[ifr])});}
-  return t;
+  const t=new Map(),pos=new Map();
+  for(let i=1;i<lines.length;i++){
+    const f=lines[i].split(","),k=f[iv],e={lof:parseFloat(f[il]),frac:parseFloat(f[ifr])};
+    t.set(k,e);const p=parseInt(k.slice(1,-1),10);
+    if(!pos.has(p))pos.set(p,{wt:k[0],alts:{},sum:0,n:0});
+    const q=pos.get(p);q.alts[k[k.length-1]]=e;q.sum+=e.lof;q.n++;
+  }
+  return {t,pos};
 }
-function score(table,text,mane){
+function score(D,text,mane){
   return text.split(/[,\n;]+/).filter(q=>q.trim()).map(q=>{
-    let key;try{key=parse(q,mane);}catch(e){return{query:q.trim(),variant:"",lof:"",frac:"",call:e.message};}
-    const r=table.get(key);
-    if(!r)return{query:q.trim(),variant:key,lof:"",frac:"",call:"not an SCN5A missense variant in the table (wild-type residue mismatch?)"};
-    return{query:q.trim(),variant:key,lof:r.lof.toFixed(4),frac:r.frac.toFixed(3),call:r.frac<=0.5?"likely loss of function (<=50% normal current)":"likely tolerated"};
+    let key;try{key=parse(q,mane);}catch(e){return{query:q.trim(),variant:"",call:e.message,err:true};}
+    const r=D.t.get(key);
+    if(!r)return{query:q.trim(),variant:key,call:"not an SCN5A missense variant in the table (wild-type residue mismatch?)",err:true};
+    return{query:q.trim(),variant:key,pos:parseInt(key.slice(1,-1),10),alt:key[key.length-1],lof:r.lof,frac:r.frac,lofcall:r.frac<=0.5};
   });
 }
-if(typeof document!=="undefined"){
-  let table=null;
-  fetch(TABLE_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}).then(t=>{table=parseCsv(t);document.getElementById("status").textContent=table.size+" variants loaded";})
-   .catch(e=>{document.getElementById("status").textContent="Could not load the table ("+e.message+"). The model repo may still be private.";});
-  document.getElementById("go").onclick=()=>{
-    if(!table)return;
-    const rows=score(table,document.getElementById("box").value,document.getElementById("mane").checked);
-    const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-    document.getElementById("out").innerHTML="<table><tr><th>Query</th><th>Variant</th><th>LoF score</th><th>Fraction normal current</th><th>Call</th></tr>"+
-      rows.map(r=>"<tr><td>"+esc(r.query)+"</td><td>"+esc(r.variant)+"</td><td>"+r.lof+"</td><td>"+r.frac+"</td><td>"+esc(r.call)+"</td></tr>").join("")+"</table>";
-  };
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ramp(f){ // fraction normal current 0..1 -> red / amber / green
+  f=Math.max(0,Math.min(1,f));const a=[192,57,43],m=[232,197,71],b=[46,139,87];
+  const [x,y,t]=f<.5?[a,m,f/.5]:[m,b,(f-.5)/.5];
+  return "rgb("+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(",")+")";
 }
-if(typeof module!=="undefined")module.exports={parse,parseCsv,score};
+function heat(v,lo,hi){ // average LoF -> blue / white / red as a hex integer
+  let t=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
+  const a=[43,108,176],m=[244,244,244],b=[197,48,48],[x,y,u]=t<.5?[a,m,t/.5]:[m,b,(t-.5)/.5];
+  const c=x.map((s,i)=>Math.round(s+(y[i]-s)*u));return (c[0]<<16)|(c[1]<<8)|c[2];
+}
+let D=null,viewer=null,sel=null,heatRange=[0,1],posMean=new Map(),rows=[];
+function renderResults(){
+  const el=document.getElementById("out");
+  if(!rows.length){el.innerHTML='<div class="empty">Enter variants and press Score.</div>';return;}
+  el.innerHTML="<table><tr><th>Query</th><th>Variant</th><th>LoF score</th><th>Normal current</th><th>Call</th></tr>"+rows.map((r,i)=>{
+    if(r.err)return "<tr><td>"+esc(r.query)+"</td><td>"+esc(r.variant)+"</td><td colspan=3 style='color:#8a5a00'>"+esc(r.call)+"</td></tr>";
+    const col=ramp(r.frac);
+    return "<tr class='res"+(i===sel?" sel":"")+"' data-i='"+i+"'><td>"+esc(r.query)+"</td><td><b>"+r.variant+"</b></td><td>"+r.lof.toFixed(3)+"</td><td>"+(r.frac*100).toFixed(0)+"%<span class='bar'><i style='width:"+Math.min(100,r.frac*100)+"%;background:"+col+"'></i></span></td><td><span class='badge' style='background:"+(r.lofcall?"var(--red)":"var(--grn)")+"'>"+(r.lofcall?"likely loss of function":"likely tolerated")+"</span></td></tr>";
+  }).join("")+"</table>";
+  el.querySelectorAll("tr.res").forEach(tr=>tr.onclick=()=>select(+tr.dataset.i));
+}
+function renderProfile(r){
+  const el=document.getElementById("profile");
+  if(!r){el.innerHTML='<div class="empty">Select a result.</div>';return;}
+  const P=D.pos.get(r.pos);
+  el.innerHTML="<div style='font-size:.85rem;color:var(--mut)'>Position "+r.pos+" ("+P.wt+"), average LoF score "+(P.sum/P.n).toFixed(3)+"</div><div class='strip'>"+
+    AA.split("").map(a=>{const e=P.alts[a];if(!e)return "<div style='background:#cfd6dd;color:#8896a5'>"+a+"</div>";
+      return "<div class='"+(a===r.alt?"me":"")+"' title='"+P.wt+r.pos+a+": "+(e.frac*100).toFixed(0)+"% normal current' style='background:"+ramp(e.frac)+"'>"+a+"</div>";}).join("")+"</div>";
+}
+function colorFn(){
+  const mode=document.getElementById("mode").value;
+  if(mode==="plddt")return a=>a.b>90?0x0053d6:a.b>70?0x65cbf3:a.b>50?0xffdb13:0xff7d45;
+  return a=>{const m=posMean.get(a.resi);return m===undefined?0xbbbbbb:heat(m,heatRange[0],heatRange[1]);};
+}
+function legend(){
+  const mode=document.getElementById("mode").value,lg=document.getElementById("lg");
+  lg.innerHTML=mode==="plddt"?"<span style='color:#0053d6'>&#9632;</span> very high <span style='color:#65cbf3'>&#9632;</span> confident <span style='color:#d4b000'>&#9632;</span> low <span style='color:#ff7d45'>&#9632;</span> very low":
+    "<span>position average:</span><span style='color:#2b6cb0'>tolerated</span><div class='grad'></div><span style='color:#c53030'>loss of function</span>";
+}
+function paint(){
+  if(!viewer)return;
+  viewer.setStyle({},{cartoon:{colorfunc:colorFn(),thickness:.35}});
+  if(document.getElementById("filter").checked)FILTER.forEach(p=>viewer.addStyle({resi:p},{stick:{color:0xf2c200,radius:.28}}));
+  const r=rows[sel];
+  if(r&&!r.err){
+    viewer.addStyle({resi:r.pos},{stick:{color:0x14ff8c,radius:.35},sphere:{color:0x14ff8c,radius:1.0,opacity:.6}});
+    viewer.removeAllLabels();
+    const ca=viewer.selectedAtoms({resi:r.pos,atom:"CA"})[0];
+    if(ca)viewer.addLabel(r.variant,{position:{x:ca.x,y:ca.y,z:ca.z},backgroundColor:"#14202e",backgroundOpacity:.85,fontColor:"white",fontSize:15,borderThickness:0,inFront:true,alignment:"bottomCenter"});
+  }else viewer.removeAllLabels();
+  viewer.render();
+}
+function select(i){
+  sel=i;renderResults();renderProfile(rows[i]);paint();
+  if(viewer&&rows[i]&&!rows[i].err){viewer.zoomTo({resi:rows[i].pos});viewer.zoom(0.18,700);}
+  document.getElementById("vstat").textContent=rows[i]&&!rows[i].err?"Highlighted: "+rows[i].variant+" (green). Drag to rotate, scroll to zoom.":"";
+}
+function run(){
+  if(!D)return;
+  rows=score(D,document.getElementById("box").value,document.getElementById("mane").checked);
+  const first=rows.findIndex(r=>!r.err);sel=first>=0?first:null;
+  renderResults();renderProfile(first>=0?rows[first]:null);paint();
+  if(first>=0)select(first);
+}
+document.getElementById("go").onclick=run;
+document.getElementById("mode").onchange=()=>{legend();paint();};
+document.getElementById("filter").onchange=paint;
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.getElementById("box").value=c.dataset.v;run();});
+legend();
+fetch(TABLE_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}).then(t=>{
+  D=parseCsv(t);
+  const means=[];D.pos.forEach((P,p)=>{const m=P.sum/P.n;posMean.set(p,m);means.push(m);});
+  means.sort((a,b)=>a-b);heatRange=[means[Math.floor(means.length*.03)],means[Math.floor(means.length*.97)]];
+  document.getElementById("status").textContent=D.t.size.toLocaleString()+" variants loaded";
+  run();
+}).catch(e=>{document.getElementById("status").textContent="Could not load the table ("+e.message+").";});
+fetch(PDB_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}).then(pdb=>{
+  viewer=$3Dmol.createViewer("viewer",{backgroundColor:"#0d1b26"});
+  viewer.addModel(pdb,"pdb");paint();viewer.zoomTo();viewer.render();
+  document.getElementById("vstat").textContent="Structure loaded. Drag to rotate, scroll to zoom.";
+  if(sel!==null)select(sel);
+}).catch(e=>{document.getElementById("vstat").textContent="Could not load the structure ("+e.message+"). The scores still work.";});
 </script></body></html>
