@@ -1,0 +1,22 @@
+{
+ "AM_isotonic_fraction_baseline": {
+  "spearman": 0.4396851579333083,
+  "pearson": 0.4164763480381889,
+  "RMSE": 0.3925722180556206,
+  "AUROC_lof": 0.8493112947658402
+ },
+ "release_fraction_normal_current": {
+  "spearman": 0.5191569301489835,
+  "pearson": 0.49388701791441747,
+  "RMSE": 0.36955115495648927,
+  "AUROC_lof": 0.847107438016529
+ },
+ "AM_isotonic_rows_used": 272,
+ "ridge_AM_plus_tabular_no_ESM": {
+  "alpha_chosen_by_grouped_CV_on_training": 100,
+  "train_cv_spearman": 0.4508097744817299,
+  "holdout_AUROC": 0.8082644628099174,
+  "n_features": 16
+ },
+ "note": "Own baselines, 385 training rows, holdout scored once and not used to choose anything. 88-variant CI is about +-0.09, so differences below ~0.1 are not resolvable."
+}

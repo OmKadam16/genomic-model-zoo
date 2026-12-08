@@ -1,0 +1,22 @@
+{
+ "kroncke_subset_n": 57,
+ "pearson": 0.49388701791441747,
+ "spearman": 0.5191569301489835,
+ "MAE": 0.2830806144195541,
+ "RMSE": 0.36955115495648927,
+ "R2": 0.23703463590990337,
+ "median_AE": 0.2093185732511148,
+ "mean_residual_pred_minus_obs": 0.028032556160401095,
+ "spearman_ci": [
+  0.2552664848087365,
+  0.722258529247156
+ ],
+ "RMSE_ci": [
+  0.2864963510003945,
+  0.46071202957611956
+ ],
+ "baseline_RMSE_predicting_training_mean_of_holdout_obs": 0.42307966560781807,
+ "apc_subset_n": 31,
+ "apc_subset_spearman_lof_score_vs_Z": 0.610483870967742,
+ "note": "Kroncke ipeak is fraction of WT; APC Z is a different scale, so only a rank correlation is reported for it."
+}

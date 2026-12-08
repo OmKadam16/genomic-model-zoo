@@ -1,0 +1,7 @@
+label_source,n,lof,model,AUROC
+Kroncke 2020 (literature patch clamp),57,18,stack_everything (release),0.8532763532763533
+Kroncke 2020 (literature patch clamp),57,18,AlphaMissense,0.7977207977207977
+Kroncke 2020 (literature patch clamp),57,18,ESM-2 650M head,0.8233618233618234
+O'Neill 2026 (automated patch clamp),31,15,stack_everything (release),0.8500000000000001
+O'Neill 2026 (automated patch clamp),31,15,AlphaMissense,0.9208333333333334
+O'Neill 2026 (automated patch clamp),31,15,ESM-2 650M head,0.6666666666666667

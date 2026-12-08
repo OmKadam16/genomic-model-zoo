@@ -1,0 +1,9 @@
+{
+ "brier_if_(1-fraction)_were_a_probability": 0.18522257473642367,
+ "brier_constant_prevalence": 0.234375,
+ "n_distinct_fraction_values_in_holdout": 18,
+ "isotonic_knots_in_bundle": 36,
+ "min_frac_in_bundle_calibration": 0.0,
+ "max_frac_in_bundle_calibration": 1.04615384615385,
+ "note": "fraction_normal_current is an isotonic map fitted to Kroncke ipeak on 272 training rows; it is NOT a calibrated LoF probability. These Brier numbers treat 1-fraction as a probability only to show how far it is from one."
+}

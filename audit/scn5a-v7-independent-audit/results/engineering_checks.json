@@ -1,0 +1,112 @@
+{
+ "table_rows": 38304,
+ "unique_variant_ids": 38304,
+ "expected_rows_2016x19": 38304,
+ "seq_len": 2016,
+ "parse_failures": 0,
+ "wt_residue_mismatch": 0,
+ "nan_scores": 0,
+ "fraction_range": [
+  0.0,
+  1.04615384615385
+ ],
+ "fraction_gt_1_rows": 129,
+ "share_called_LoF_by_fraction<=0.5": 0.1050281954887218,
+ "distinct_fraction_values": 2018,
+ "distinct_lof_scores": 38304,
+ "bundle_keys": [
+  "calibration",
+  "context",
+  "esm1v_models",
+  "esm_heads",
+  "holdout_sha256",
+  "members",
+  "model_id",
+  "n_train",
+  "pct_ref",
+  "primary",
+  "protein_models",
+  "stack",
+  "window"
+ ],
+ "bundle_members": [
+  "esm650",
+  "am",
+  "esm1v",
+  "esm3b",
+  "cons",
+  "struct",
+  "gnomad",
+  "nbr",
+  "tab_gbm"
+ ],
+ "bundle_pct_ref_sizes": {
+  "am": 385,
+  "esm1v": 385
+ },
+ "bundle_esm_head_fold_errors": {
+  "esm650": 1.5543122344752192e-15,
+  "esm3b": 6.661338147750939e-16
+ },
+ "rust_vs_csv_checked": 1588,
+ "rust_vs_csv_mismatch": 0,
+ "per_input_behaviour": {
+  "'R1193Q'": {
+   "exit": 0,
+   "stdout": "R1193Q\tR1193Q\tlof_score=-0.6237\tfraction_normal_current=0.891",
+   "stderr_first_line": ""
+  },
+  "'X1Z'": {
+   "exit": 0,
+   "stdout": "X1Z\tX1Z\tnot a SCN5A missense variant in the table (wild-type residue mismatch?)",
+   "stderr_first_line": ""
+  },
+  "'K5000A'": {
+   "exit": 0,
+   "stdout": "K5000A\tK5000A\tnot a SCN5A missense variant in the table (wild-type residue mismatch?)",
+   "stderr_first_line": ""
+  },
+  "'A1193Q'": {
+   "exit": 0,
+   "stdout": "A1193Q\tA1193Q\tnot a SCN5A missense variant in the table (wild-type residue mismatch?)",
+   "stderr_first_line": ""
+  },
+  "'R1193*'": {
+   "exit": 1,
+   "stdout": "",
+   "stderr_first_line": "Error: cannot read residues in 'R1193*'"
+  },
+  "'r1193q'": {
+   "exit": 1,
+   "stdout": "",
+   "stderr_first_line": "Error: cannot read residues in 'r1193q'"
+  },
+  "'p.Arg1193Gln'": {
+   "exit": 0,
+   "stdout": "p.Arg1193Gln\tR1193Q\tlof_score=-0.6237\tfraction_normal_current=0.891",
+   "stderr_first_line": ""
+  },
+  "'SCN5A:p.R1193Q'": {
+   "exit": 0,
+   "stdout": "SCN5A:p.R1193Q\tR1193Q\tlof_score=-0.6237\tfraction_normal_current=0.891",
+   "stderr_first_line": ""
+  },
+  "'R1193Q '": {
+   "exit": 0,
+   "stdout": "R1193Q\tR1193Q\tlof_score=-0.6237\tfraction_normal_current=0.891",
+   "stderr_first_line": ""
+  },
+  "''": {
+   "exit": 0,
+   "stdout": "",
+   "stderr_first_line": ""
+  }
+ },
+ "one_bad_token_in_a_batch": {
+  "exit": 1,
+  "valid_results_printed": 1,
+  "valid_inputs": 2
+ },
+ "output_precision": "lof_score printed to 4 decimals, fraction_normal_current to 3 decimals by the Rust CLI (CSV keeps full precision)",
+ "note": "Rust here is the table lookup (trivially equal). The Rust ESM forward pass was checked separately against stored scores on Kaggle CPU: ESM-2 650M worst 0.0011/0.0007, ESM-1v #1 worst 0.0187/0.0078, 6 and 4 variants (not re-run in this audit)."
+}

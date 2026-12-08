@@ -1,0 +1,73 @@
+{
+ "holdout_sha256_actual": "985e95d6fc24ca5c5b47a1f9129b23f9fdb7af25413240371d402d233cedfd98",
+ "holdout_sha256_in_bundle": "985e95d6fc24ca5c5b47a1f9129b23f9fdb7af25413240371d402d233cedfd98",
+ "holdout_hash_matches_bundle": true,
+ "n_holdout": 88,
+ "n_train_rebuilt": 385,
+ "n_train_in_bundle": 385,
+ "holdout_lof": 33,
+ "holdout_not_lof": 55,
+ "holdout_blocks": 25,
+ "holdout_label_source": {
+  "kroncke2020": 57,
+  "oneill2026_apc": 31
+ },
+ "holdout_lof_by_source": {
+  "kroncke2020": {
+   "lof": 18,
+   "n": 57
+  },
+  "oneill2026_apc": {
+   "lof": 15,
+   "n": 31
+  }
+ },
+ "label_rule_kroncke_value<=0.5_holds": true,
+ "label_rule_apc_z<=-2_holds": true,
+ "block_formula_ok": true,
+ "exact_variant_overlap": 0,
+ "position_overlap": 0,
+ "block_overlap": 0,
+ "seq_dist_to_nearest_training_residue": {
+  "<=1": 3,
+  "<=2": 4,
+  "<=5": 18,
+  "<=10": 40,
+  "<=20": 71
+ },
+ "seq_dist_summary": {
+  "min": 1,
+  "median": 12.0,
+  "max": 40
+ },
+ "3D_dist_to_nearest_training_residue_A": {
+  "<=4": 1,
+  "<=6": 20,
+  "<=8": 39,
+  "<=12": 64
+ },
+ "3D_dist_summary_A": {
+  "min": 3.8721566342285274,
+  "median": 8.50612587496781,
+  "max": 27.16472849118872
+ },
+ "held_out_variants_with_>=1_training_residue_within_12A(nbr cutoff)": 64,
+ "median_n_training_residues_within_12A": 3.0,
+ "kroncke_rows": 431,
+ "kroncke_unique_variants": 431,
+ "kroncke_duplicate_rows": 0,
+ "oneill_rows": 292,
+ "oneill_unique_variants": 266,
+ "oneill_duplicate_rows": 26,
+ "kroncke_ipeak_outside_0_2_dropped_from_training": 69,
+ "kroncke_ipeak_missing": 65,
+ "kroncke_ipeak_gt_2": 3,
+ "kroncke_ipeak_lt_0": 1,
+ "variants_in_both_kroncke_and_oneill": 122,
+ "kroncke_vs_oneill_LoF_label_agreement": 0.8442622950819673,
+ "kroncke_vs_oneill_spearman": 0.7881204007616682,
+ "train_rows_with_ipeak": 272,
+ "train_target_note": "target = within-study percentile rank (Kroncke ipeak or O'Neill APC z_pcd); APC preferred when both exist",
+ "n_distinct_training_positions": 307,
+ "holdout_positions_distinct": 78
+}
