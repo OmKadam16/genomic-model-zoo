@@ -10,7 +10,7 @@ pytest.importorskip("transformers")
 
 
 @pytest.mark.skipif(not ENGINE.exists(), reason="build the engine first: cd engine && cargo build --release")
-@pytest.mark.parametrize("flags", [[], ["--token-dropout"], ["--emb-ln-before"], ["--token-dropout", "--emb-ln-before"]])
+@pytest.mark.parametrize("flags", [[], ["--token-dropout"], ["--emb-ln-before"], ["--token-dropout", "--emb-ln-before"], ["--absolute"], ["--absolute", "--emb-ln-before"]])
 def test_rust_matches_pytorch(tmp_path, flags):
     d = tmp_path / "m"
     subprocess.run([sys.executable, str(ROOT / "scripts/make_tiny_esm.py"), str(d), *flags], check=True)

@@ -31,6 +31,22 @@ pub struct EsmConfig {
     pub mask_token_id: u32,
     #[serde(default = "default_theta")]
     pub rope_theta: f64,
+    /// "rotary" (ESM-2) or "absolute" (ESM-1b / ESM-1v: learned position embeddings, no rotary).
+    #[serde(default = "default_pos")]
+    pub position_embedding_type: String,
+    #[serde(default = "default_pad")]
+    pub pad_token_id: u32,
+    #[serde(default = "default_maxpos")]
+    pub max_position_embeddings: usize,
+}
+fn default_pos() -> String {
+    "rotary".to_string()
+}
+fn default_pad() -> u32 {
+    1
+}
+fn default_maxpos() -> usize {
+    1026
 }
 
 fn default_eps() -> f64 {
@@ -82,6 +98,7 @@ struct LmHead {
 pub struct Esm {
     pub cfg: EsmConfig,
     emb: Embedding,
+    pos_emb: Option<Embedding>,
     emb_ln: Option<LayerNorm>,
     layers: Vec<Layer>,
     ln_after: LayerNorm,
@@ -109,6 +126,11 @@ impl Esm {
     fn from_vb(cfg: EsmConfig, vb: VarBuilder, device: Device) -> Result<Self> {
         let h = cfg.hidden_size;
         let emb = embedding(cfg.vocab_size, h, vb.pp("embeddings.word_embeddings"))?;
+        let pos_emb = if cfg.position_embedding_type == "absolute" {
+            Some(embedding(cfg.max_position_embeddings, h, vb.pp("embeddings.position_embeddings"))?)
+        } else {
+            None
+        };
         let emb_ln = if cfg.emb_layer_norm_before {
             Some(layer_norm(h, cfg.layer_norm_eps, vb.pp("embeddings.layer_norm"))?)
         } else {
@@ -146,7 +168,7 @@ impl Esm {
         } else {
             None
         };
-        Ok(Self { cfg, emb, emb_ln, layers, ln_after, lm, device })
+        Ok(Self { cfg, emb, pos_emb, emb_ln, layers, ln_after, lm, device })
     }
 
     /// Last hidden state, shape (len, hidden), for ids that already include `<cls>`/`<eos>`.
@@ -163,10 +185,16 @@ impl Esm {
             let ratio = masked.iter().filter(|&&m| m == 0.0).count() as f64 / n as f64;
             x = (x * ((1.0 - 0.15 * 0.8) / (1.0 - ratio)))?;
         }
+        if let Some(pe) = &self.pos_emb {
+            // HF: position ids count from padding_idx + 1 when there is no padding.
+            let start = self.cfg.pad_token_id + 1;
+            let pos: Vec<u32> = (0..n as u32).map(|i| start + i).collect();
+            x = (&x + pe.forward(&Tensor::from_vec(pos, n, &self.device)?)?)?;
+        }
         if let Some(ln) = &self.emb_ln {
             x = ln.forward(&x)?;
         }
-        let (cos, sin) = rotary(n, hd, self.cfg.rope_theta, &self.device)?;
+        let rope = if self.pos_emb.is_none() { Some(rotary(n, hd, self.cfg.rope_theta, &self.device)?) } else { None };
         for l in &self.layers {
             let y = l.attn_ln.forward(&x)?;
             let split = |t: Tensor| -> Result<Tensor> { Ok(t.reshape((n, nh, hd))?.transpose(0, 1)?.contiguous()?) };
@@ -174,7 +202,10 @@ impl Esm {
             let k = split(l.k.forward(&y)?)?;
             let v = split(l.v.forward(&y)?)?;
             let q = (q * (hd as f64).powf(-0.5))?;
-            let (q, k) = (apply_rotary(&q, &cos, &sin)?, apply_rotary(&k, &cos, &sin)?);
+            let (q, k) = match &rope {
+                Some((cos, sin)) => (apply_rotary(&q, cos, sin)?, apply_rotary(&k, cos, sin)?),
+                None => (q, k),
+            };
             let p = softmax(&q.matmul(&k.transpose(1, 2)?.contiguous()?)?, D::Minus1)?;
             let ctx = p.matmul(&v)?.transpose(0, 1)?.contiguous()?.reshape((n, h))?;
             x = (&x + l.attn_out.forward(&ctx)?)?;
