@@ -1,6 +1,6 @@
 # Updated claims
 
-Replaces the claim wording flagged in `audit/scn5a-v7-independent-audit/CLAIMS_AUDIT.md`. Historical evaluation numbers are unchanged; only wording, labels and flags changed.
+Replaces the claim wording flagged in `audit/CLAIMS_AUDIT.md`. Historical evaluation numbers are unchanged; only wording, labels and flags changed.
 
 ## Wording changes by location
 | Where | Before | After |

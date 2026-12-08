@@ -6,7 +6,7 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from sklearn.metrics import roc_auc_score
 from zoo.jobs.train_v5 import _annotate
 from common import holdout_members, score_from_bundle
-R, FIG = Path("audit/scn5a-v7-independent-audit/results"), Path("audit/scn5a-v7-independent-audit/figures")
+R, FIG = Path("audit/results"), Path("audit/figures")
 b = json.load(open("release/bundle.json")); ho, m = holdout_members()
 s, frac = score_from_bundle(b, {c: m[c].to_numpy(float) for c in ("esm650","esm3b","am","esm1v","cons","struct","gnomad","nbr","tab_gbm")})
 d = _annotate(ho.assign(gene="SCN5A")); d["lof_score"] = -s; d["frac"] = frac; d["am_lof"] = -m.am.to_numpy()

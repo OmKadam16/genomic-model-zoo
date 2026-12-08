@@ -2,7 +2,7 @@
 import json, subprocess, re
 from pathlib import Path
 import numpy as np, pandas as pd
-R = Path("audit/scn5a-v7-independent-audit/results"); out = {}
+R = Path("audit/results"); out = {}
 t = pd.read_csv("release/scn5a_scores.csv"); seq = Path("release/scn5a_seq.txt").read_text().strip()
 out["table_rows"] = len(t); out["unique_variant_ids"] = int(t.variant_id.nunique())
 out["expected_rows_2016x19"] = len(seq) * 19; out["seq_len"] = len(seq)

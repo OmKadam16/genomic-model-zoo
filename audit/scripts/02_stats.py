@@ -1,5 +1,5 @@
 """Audit script 2: independent recomputation of the published evaluation from stored member scores + own extra analyses.
-Run: PYTHONPATH=.:audit/scn5a-v7-independent-audit/scripts python3 audit/scn5a-v7-independent-audit/scripts/02_stats.py"""
+Run: PYTHONPATH=.:audit/scripts python3 audit/scripts/02_stats.py"""
 import json
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -11,7 +11,7 @@ from sklearn.metrics import (average_precision_score, roc_auc_score, roc_curve, 
 from common import holdout_members, score_from_bundle
 
 SEED, B = 20261207, 3000
-OUT = Path("audit/scn5a-v7-independent-audit"); R, FIG = OUT / "results", OUT / "figures"
+OUT = Path("audit"); R, FIG = OUT / "results", OUT / "figures"
 bundle = json.load(open("release/bundle.json"))
 ho, m = holdout_members()
 y = ho.lof.to_numpy(int); blocks = ho.block.to_numpy()

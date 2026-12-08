@@ -1,6 +1,6 @@
 # SCN5A v7 post-audit remediation report
 
-Scope: the highest-priority engineering and documentation fixes from `audit/scn5a-v7-independent-audit/`. **v7 was not retrained or replaced.** `release/scn5a_scores.csv`, `release/bundle.json`, the locked evaluator, the v7 config, `results/`, `reports/`, `data/` and `audit/` are unchanged (verified by `git diff`).
+Scope: the highest-priority engineering and documentation fixes from `audit/`. **v7 was not retrained or replaced.** `release/scn5a_scores.csv`, `release/bundle.json`, the locked evaluator, the v7 config, `results/`, `reports/`, `data/` and `audit/` are unchanged (verified by `git diff`).
 
 ## 1. MCP prediction call (done)
 `mcp_server/scn5a_server.py`: the binary `call` ("likely loss of function" / "likely tolerated", sensitivity 21%) is gone. Each result now has `lof_score`, `lof_percentile` (rank among all 38,304 variants), `fraction_normal_current`, `evidence_category`, an `interpretation` sentence, `in_training`, `in_locked_holdout`, and `research_use_only: true`; every response carries caveats saying these are research predictions, not clinical interpretations.

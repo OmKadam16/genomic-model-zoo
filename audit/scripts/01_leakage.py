@@ -7,7 +7,7 @@ from scipy.stats import spearmanr
 from zoo.data import scn5a_quant, scn5a_feats as F
 from zoo.jobs.train_v6 import training_table
 
-OUT = Path("audit/scn5a-v7-independent-audit/results"); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path("audit/results"); OUT.mkdir(parents=True, exist_ok=True)
 res = {}
 hp = Path("data/external/scn5a_holdout_009.csv")
 res["holdout_sha256_actual"] = hashlib.sha256(hp.read_bytes()).hexdigest()

@@ -14,7 +14,7 @@ from zoo.data import scn5a_am, scn5a_feats as F
 from zoo.jobs.train_v6 import training_table
 from common import holdout_members, score_from_bundle
 
-R = Path("audit/scn5a-v7-independent-audit/results")
+R = Path("audit/results")
 ho = pd.read_csv("data/external/scn5a_holdout_009.csv"); y = ho.lof.to_numpy(int)
 tr = training_table(Path("cache"), ho).reset_index(drop=True)
 am = scn5a_am.load()
