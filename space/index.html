@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCN5A loss-of-function scores</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+textarea{width:100%;height:6rem;font-family:monospace;font-size:1rem;padding:.5rem;box-sizing:border-box}
+button{padding:.6rem 1.2rem;font-size:1rem;background:#1f5fbf;color:#fff;border:0;border-radius:6px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{border-bottom:1px solid #ddd;padding:.4rem;text-align:left;font-size:.95rem}
+.note{background:#fff7e0;border:1px solid #f0d78a;padding:.7rem;border-radius:6px;font-size:.9rem;margin-top:1.2rem}
+#status{color:#666;font-size:.9rem}
+</style></head><body>
+<h1>SCN5A (Nav1.5) missense loss-of-function scores</h1>
+<p>Enter variants, one per line or comma-separated: <code>R1193Q</code>, <code>p.Arg1193Gln</code>, <code>SCN5A:p.R1193Q</code>. UniProt Q14524 numbering unless you tick MANE.</p>
+<textarea id="box">R1193Q
+D372N</textarea>
+<p><label><input type="checkbox" id="mane"> Positions are MANE Select numbering (&ge; 1077 are UniProt &minus; 1)</label></p>
+<p><button id="go">Score</button> <span id="status">Loading table...</span></p>
+<div id="out"></div>
+<div class="note"><b>Research use only, not for clinical decisions.</b> On 88 locked held-out SCN5A variants this model had AUROC 0.862 (95% CI 0.78&ndash;0.93) vs 0.844 for AlphaMissense: a statistical tie, not a proven improvement.
+<code>fraction_normal_current</code> is a calibrated estimate of peak sodium current relative to wild type; <code>lof_score</code> is higher for more likely loss of function. The 385 variants used in training have optimistic in-sample scores. Gain of function is not modelled.</div>
+<p><a href="https://huggingface.co/OmKadam16/scn5a-lof-v7">Model and data</a> &middot; <a href="https://github.com/OmKadam16/genomic-model-zoo">Code</a></p>
+<script>
+const TABLE_URL="https://huggingface.co/OmKadam16/scn5a-lof-v7/resolve/main/scn5a_scores.csv";
+const MANE_GAP=1077;
+const THREE={Ala:"A",Arg:"R",Asn:"N",Asp:"D",Cys:"C",Gln:"Q",Glu:"E",Gly:"G",His:"H",Ile:"I",Leu:"L",Lys:"K",Met:"M",Phe:"F",Pro:"P",Ser:"S",Thr:"T",Trp:"W",Tyr:"Y",Val:"V"};
+function one(s){if(s.length===1&&/^[A-Z]$/.test(s))return s;return THREE[s.charAt(0).toUpperCase()+s.slice(1).toLowerCase()]||null;}
+function parse(text,mane){
+  let s=text.trim();
+  if(s.includes("p."))s=s.split("p.").pop();else if(s.includes(" "))s=s.split(" ").pop();
+  s=s.replace(/^\(|\)$/g,"");
+  const m=s.match(/^([A-Za-z]+)(\d+)([A-Za-z]+)$/);
+  if(!m||!one(m[1])||!one(m[3]))throw new Error("cannot read '"+text.trim()+"'");
+  let pos=parseInt(m[2],10);if(mane&&pos>=MANE_GAP)pos+=1;
+  return one(m[1])+pos+one(m[3]);
+}
+function parseCsv(text){
+  const lines=text.trim().split("\n"),h=lines[0].split(","),iv=h.indexOf("variant"),il=h.indexOf("lof_score"),ifr=h.indexOf("fraction_normal_current");
+  const t=new Map();for(let i=1;i<lines.length;i++){const f=lines[i].split(",");t.set(f[iv],{lof:parseFloat(f[il]),frac:parseFloat(f[ifr])});}
+  return t;
+}
+function score(table,text,mane){
+  return text.split(/[,\n;]+/).filter(q=>q.trim()).map(q=>{
+    let key;try{key=parse(q,mane);}catch(e){return{query:q.trim(),variant:"",lof:"",frac:"",call:e.message};}
+    const r=table.get(key);
+    if(!r)return{query:q.trim(),variant:key,lof:"",frac:"",call:"not an SCN5A missense variant in the table (wild-type residue mismatch?)"};
+    return{query:q.trim(),variant:key,lof:r.lof.toFixed(4),frac:r.frac.toFixed(3),call:r.frac<=0.5?"likely loss of function (<=50% normal current)":"likely tolerated"};
+  });
+}
+if(typeof document!=="undefined"){
+  let table=null;
+  fetch(TABLE_URL).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}).then(t=>{table=parseCsv(t);document.getElementById("status").textContent=table.size+" variants loaded";})
+   .catch(e=>{document.getElementById("status").textContent="Could not load the table ("+e.message+"). The model repo may still be private.";});
+  document.getElementById("go").onclick=()=>{
+    if(!table)return;
+    const rows=score(table,document.getElementById("box").value,document.getElementById("mane").checked);
+    const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+    document.getElementById("out").innerHTML="<table><tr><th>Query</th><th>Variant</th><th>LoF score</th><th>Fraction normal current</th><th>Call</th></tr>"+
+      rows.map(r=>"<tr><td>"+esc(r.query)+"</td><td>"+esc(r.variant)+"</td><td>"+r.lof+"</td><td>"+r.frac+"</td><td>"+esc(r.call)+"</td></tr>").join("")+"</table>";
+  };
+}
+if(typeof module!=="undefined")module.exports={parse,parseCsv,score};
+</script></body></html>
